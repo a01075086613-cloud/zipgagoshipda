@@ -1,0 +1,2334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>한능검 아케이드 퀴즈 | K-HISTORY ARCADE</title>
+  <!-- 픽셀 레트로 영문 & 한글 폰트 로드 -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css" />
+
+  <style>
+    /* ==========================================================================
+       1. 레트로 90년대 아케이드 디자인 시스템 & 컬러 팔레트
+       ========================================================================== */
+    :root {
+      --bg-outer: #120f2d;
+      --cabinet-body: #252052;
+      --cabinet-border: #4c4499;
+      --screen-bg: #1a163a;
+      --screen-card: #241f4d;
+      --mint: #6ee7b7;
+      --mint-dark: #10b981;
+      --pink: #ff7eb3;
+      --pink-dark: #db2777;
+      --yellow: #fde047;
+      --yellow-dark: #eab308;
+      --sky: #7dd3fc;
+      --cream: #fefce8;
+      --text-muted: #cbd5e1;
+      --pixel-shadow: 4px 4px 0px #0d0a21;
+      --pixel-shadow-sm: 2px 2px 0px #0d0a21;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+    }
+
+    input {
+      user-select: text;
+    }
+
+    body {
+      background-color: var(--bg-outer);
+      background-image: 
+        radial-gradient(circle at 20% 20%, rgba(255, 126, 179, 0.14) 0%, transparent 40%),
+        radial-gradient(circle at 80% 80%, rgba(110, 231, 183, 0.14) 0%, transparent 40%);
+      color: var(--cream);
+      font-family: 'Galmuri11', 'Press Start 2P', monospace;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 12px;
+      line-height: 1.55;
+    }
+
+    /* 오락실 게임기 외관 프레임 */
+    .arcade-cabinet {
+      width: 100%;
+      max-width: 920px;
+      background: var(--cabinet-body);
+      border: 6px solid var(--cabinet-border);
+      border-radius: 26px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65), inset 0 0 0 4px #161336;
+      padding: 16px;
+      position: relative;
+    }
+
+    /* 상단 네온 간판 (Marquee) */
+    .arcade-marquee {
+      background: linear-gradient(90deg, #ff7eb3, #fde047, #6ee7b7);
+      padding: 4px;
+      border-radius: 16px;
+      margin-bottom: 14px;
+      box-shadow: var(--pixel-shadow);
+    }
+
+    .marquee-inner {
+      background: #181438;
+      border-radius: 12px;
+      padding: 10px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .marquee-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .marquee-title h1 {
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      color: var(--yellow);
+      text-shadow: 2px 2px 0px var(--pink-dark);
+      letter-spacing: 0.5px;
+    }
+
+    .en-sub {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.62rem;
+      color: var(--mint);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .header-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* CRT 모니터 베젤 및 스캔라인 효과 */
+    .crt-monitor {
+      background: var(--screen-bg);
+      border: 5px solid #0e0b24;
+      border-radius: 20px;
+      padding: 18px;
+      min-height: 560px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: inset 0 0 35px rgba(0, 0, 0, 0.7);
+    }
+
+    .crt-monitor::after {
+      content: " ";
+      display: block;
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.16) 50%);
+      background-size: 100% 4px;
+      z-index: 50;
+      pointer-events: none;
+    }
+
+    /* 공통 아케이드 버튼 스타일 */
+    .btn-pixel {
+      font-family: 'Galmuri11', sans-serif;
+      font-weight: bold;
+      border: 3px solid #0d0a21;
+      border-radius: 12px;
+      padding: 10px 16px;
+      cursor: pointer;
+      box-shadow: var(--pixel-shadow);
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.15s;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-size: 0.95rem;
+    }
+
+    .btn-pixel:hover {
+      filter: brightness(1.06);
+      transform: translate(-1px, -1px);
+    }
+
+    .btn-pixel:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px #0d0a21;
+    }
+
+    .btn-mint { background: var(--mint); color: #0f172a; }
+    .btn-pink { background: var(--pink); color: #0f172a; }
+    .btn-yellow { background: var(--yellow); color: #0f172a; }
+    .btn-sky { background: var(--sky); color: #0f172a; }
+    .btn-dark { background: #332c6b; color: var(--cream); }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 0.82rem;
+      border-radius: 8px;
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    /* 화면 전환 관리 */
+    .screen {
+      display: none;
+      animation: screenFade 0.25s ease-out;
+    }
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes screenFade {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes floatPixel {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    @keyframes blinkCoin {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    @keyframes shakeWrong {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+
+    .shake {
+      animation: shakeWrong 0.3s ease-in-out;
+    }
+
+    /* ==========================================================================
+       2. 타이틀 & 모드 선택 화면
+       ========================================================================== */
+    .title-hero {
+      text-align: center;
+      padding: 8px 0 18px;
+    }
+
+    .mascot-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 10px;
+      animation: floatPixel 2.2s infinite ease-in-out;
+    }
+
+    .coin-blink {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.75rem;
+      color: var(--yellow);
+      animation: blinkCoin 1.2s infinite;
+      margin-bottom: 8px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      margin-top: 10px;
+    }
+
+    .mode-card {
+      background: var(--screen-card);
+      border: 3px solid #4c4499;
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: var(--pixel-shadow);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .mode-card.official {
+      border-color: var(--yellow);
+      background: linear-gradient(180deg, #2b245c 0%, #201a47 100%);
+    }
+
+    .mode-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: #0f172a;
+      margin-bottom: 6px;
+    }
+
+    .mode-card h2 {
+      font-size: 1.12rem;
+      color: var(--cream);
+      margin-bottom: 4px;
+    }
+
+    .mode-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .option-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: rgba(13, 10, 33, 0.45);
+      padding: 10px;
+      border-radius: 10px;
+      border: 2px solid #352e73;
+    }
+
+    .option-label {
+      font-size: 0.78rem;
+      color: var(--sky);
+    }
+
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .pill-btn {
+      font-family: 'Galmuri11', sans-serif;
+      font-size: 0.78rem;
+      padding: 5px 9px;
+      border-radius: 8px;
+      border: 2px solid #4c4499;
+      background: #1a163a;
+      color: var(--cream);
+      cursor: pointer;
+    }
+
+    .pill-btn.active {
+      background: var(--mint);
+      color: #0f172a;
+      border-color: #0d0a21;
+      font-weight: bold;
+    }
+
+    .pill-btn.active-pink {
+      background: var(--pink);
+      color: #0f172a;
+      border-color: #0d0a21;
+      font-weight: bold;
+    }
+
+    .pill-btn.active-yellow {
+      background: var(--yellow);
+      color: #0f172a;
+      border-color: #0d0a21;
+      font-weight: bold;
+    }
+
+    /* ==========================================================================
+       3. 아케이드 25문항 퀴즈 화면
+       ========================================================================== */
+    .hud-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      background: #120f2d;
+      border: 3px solid #3f3885;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+
+    .hud-stat {
+      font-size: 0.88rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .combo-badge {
+      background: var(--pink);
+      color: #0f172a;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: bold;
+      font-size: 0.78rem;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 10px;
+      background: #120f2d;
+      border-radius: 999px;
+      border: 2px solid #3f3885;
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--mint), var(--yellow));
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .question-box {
+      background: var(--screen-card);
+      border: 3px solid #4c4499;
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: var(--pixel-shadow);
+      margin-bottom: 14px;
+    }
+
+    .q-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 0.75rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-weight: bold;
+      background: #352e73;
+      color: var(--sky);
+    }
+
+    .q-text {
+      font-size: 1.06rem;
+      color: var(--cream);
+      word-break: keep-all;
+    }
+
+    /* OX / 객관식 / 단답형 입력 영역 */
+    .ox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    .ox-btn {
+      font-family: 'Press Start 2P', monospace;
+      font-size: 2.2rem;
+      padding: 24px;
+      border-radius: 16px;
+      border: 4px solid #0d0a21;
+      cursor: pointer;
+      box-shadow: var(--pixel-shadow);
+    }
+
+    .ox-btn.o { background: var(--sky); color: #0f172a; }
+    .ox-btn.x { background: var(--pink); color: #0f172a; }
+
+    .choices-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .choice-btn {
+      width: 100%;
+      text-align: left;
+      background: #1b1742;
+      color: var(--cream);
+      border: 3px solid #4c4499;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Galmuri11', sans-serif;
+      font-size: 0.95rem;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      transition: all 0.12s;
+    }
+
+    .choice-btn:hover {
+      border-color: var(--yellow);
+      background: #28225e;
+    }
+
+    .choice-btn.selected {
+      background: var(--yellow);
+      color: #0f172a;
+      border-color: #0d0a21;
+      font-weight: bold;
+    }
+
+    .short-answer-wrap {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .retro-input {
+      flex: 1;
+      min-width: 200px;
+      background: #120f2d;
+      border: 3px solid var(--mint);
+      border-radius: 12px;
+      padding: 12px 14px;
+      color: var(--yellow);
+      font-family: 'Galmuri11', sans-serif;
+      font-size: 1rem;
+      outline: none;
+    }
+
+    /* 즉시 해설 피드백 카드 */
+    .feedback-panel {
+      margin-top: 14px;
+      border-radius: 14px;
+      padding: 14px 16px;
+      border: 3px solid #0d0a21;
+      box-shadow: var(--pixel-shadow);
+      display: none;
+    }
+
+    .feedback-panel.correct {
+      background: #133b33;
+      border-color: var(--mint);
+    }
+
+    .feedback-panel.wrong {
+      background: #421731;
+      border-color: var(--pink);
+    }
+
+    .feedback-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ==========================================================================
+       4. 실전 모의고사 (50문항 5지선다 + 사료 박스 + OMR)
+       ========================================================================== */
+    .exam-header {
+      background: #120f2d;
+      border: 3px solid var(--yellow);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .source-box {
+      background: #fefce8;
+      color: #1e1b4b;
+      border: 3px solid #0d0a21;
+      border-radius: 10px;
+      padding: 12px 14px;
+      margin: 10px 0 14px;
+      font-size: 0.9rem;
+      box-shadow: var(--pixel-shadow-sm);
+    }
+
+    .source-box-label {
+      display: inline-block;
+      background: #1e1b4b;
+      color: var(--yellow);
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 4px;
+      margin-bottom: 6px;
+    }
+
+    .exam-nav {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .omr-drawer {
+      background: #120f2d;
+      border: 3px solid #4c4499;
+      border-radius: 14px;
+      padding: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .omr-drawer.open {
+      display: block;
+    }
+
+    .omr-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .omr-cell {
+      padding: 6px 2px;
+      border-radius: 6px;
+      border: 2px solid #4c4499;
+      background: #1e1a47;
+      color: var(--cream);
+      font-size: 0.78rem;
+      text-align: center;
+      cursor: pointer;
+    }
+
+    .omr-cell.answered {
+      background: var(--mint);
+      color: #0f172a;
+      font-weight: bold;
+      border-color: #0d0a21;
+    }
+
+    .omr-cell.current {
+      outline: 2px solid var(--yellow);
+    }
+
+    /* ==========================================================================
+       5. 결과 성적표 & 실전 급수 판정 + 부족한 점 코멘트 카드
+       ========================================================================== */
+    .cert-card {
+      background: linear-gradient(180deg, #2b245e 0%, #19153b 100%);
+      border: 4px solid var(--yellow);
+      border-radius: 18px;
+      padding: 20px;
+      box-shadow: var(--pixel-shadow);
+      margin-bottom: 14px;
+    }
+
+    .grade-stamp {
+      display: inline-block;
+      background: var(--pink);
+      color: #0f172a;
+      border: 3px solid #0d0a21;
+      border-radius: 12px;
+      padding: 8px 18px;
+      font-size: 1.35rem;
+      font-weight: bold;
+      box-shadow: var(--pixel-shadow-sm);
+      margin: 8px 0;
+    }
+
+    .grade-stamp.fail {
+      background: #94a3b8;
+    }
+
+    .analysis-box {
+      background: #120f2d;
+      border: 3px solid var(--sky);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    .era-bars {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .era-stat-item {
+      background: #1f1b47;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 2px solid #3f3885;
+      font-size: 0.82rem;
+    }
+
+    .weakness-comment {
+      background: rgba(255, 126, 179, 0.14);
+      border-left: 4px solid var(--pink);
+      padding: 10px 12px;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--cream);
+      margin-top: 8px;
+    }
+
+    /* ==========================================================================
+       6. 랭킹 보드 & 모달 메시지 박스 (alert 대체)
+       ========================================================================== */
+    .ranking-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 0.86rem;
+    }
+
+    .ranking-table th, .ranking-table td {
+      border-bottom: 2px solid #352e73;
+      padding: 9px 8px;
+      text-align: center;
+    }
+
+    .ranking-table th {
+      color: var(--yellow);
+      background: #120f2d;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(9, 7, 24, 0.82);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      background: var(--cabinet-body);
+      border: 4px solid var(--yellow);
+      border-radius: 18px;
+      padding: 20px;
+      max-width: 440px;
+      width: 100%;
+      box-shadow: 0 12px 35px rgba(0,0,0,0.8);
+      text-align: center;
+    }
+
+    /* 하단 조이스틱/코인 데코 바 */
+    .arcade-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 12px;
+      padding: 0 6px;
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .coin-slot {
+      background: #0d0a21;
+      border: 2px solid #4c4499;
+      border-radius: 8px;
+      padding: 4px 10px;
+      color: var(--pink);
+      font-family: 'Press Start 2P', monospace;
+      font-size: 0.62rem;
+    }
+
+    @media (max-width: 600px) {
+      .crt-monitor { padding: 12px; min-height: 500px; }
+      .ox-btn { font-size: 1.7rem; padding: 18px; }
+      .btn-pixel { font-size: 0.85rem; padding: 8px 12px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="arcade-cabinet">
+    <!-- 상단 네온 간판 -->
+    <header class="arcade-marquee">
+      <div class="marquee-inner">
+        <div class="marquee-title">
+          <!-- 귀여운 도트 왕관 SVG 아이콘 -->
+          <svg width="34" height="34" viewBox="0 0 16 16" shape-rendering="crispEdges">
+            <rect x="2" y="11" width="12" height="3" fill="#fde047"/>
+            <rect x="2" y="6" width="2" height="5" fill="#fde047"/>
+            <rect x="7" y="4" width="2" height="7" fill="#fde047"/>
+            <rect x="12" y="6" width="2" height="5" fill="#fde047"/>
+            <rect x="4" y="8" width="3" height="3" fill="#fde047"/>
+            <rect x="9" y="8" width="3" height="3" fill="#fde047"/>
+            <rect x="2" y="4" width="2" height="2" fill="#ff7eb3"/>
+            <rect x="7" y="2" width="2" height="2" fill="#6ee7b7"/>
+            <rect x="12" y="4" width="2" height="2" fill="#7dd3fc"/>
+          </svg>
+          <div>
+            <h1>한능검 아케이드 퀴즈</h1>
+            <span class="en-sub">K-HISTORY ARCADE 1995</span>
+          </div>
+        </div>
+        <div class="header-controls">
+          <button id="btn-sound-toggle" class="btn-pixel btn-dark btn-sm" onclick="toggleSound()">🔊 BGM/FX ON</button>
+          <button class="btn-pixel btn-yellow btn-sm" onclick="openRankingScreen()">🏆 랭킹보드</button>
+          <button class="btn-pixel btn-pink btn-sm" onclick="confirmGoHome()">🏠 메인</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- CRT 모니터 스크린 -->
+    <main class="crt-monitor">
+
+      <!-- ======================================================================
+           [화면 1] 타이틀 & 모드 선택 화면
+           ====================================================================== -->
+      <section id="screen-home" class="screen active">
+        <div class="title-hero">
+          <div class="mascot-row">
+            <!-- 귀여운 도트 태극 + 횃불 + 트로피 SVG -->
+            <svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges">
+              <rect x="4" y="2" width="8" height="12" fill="#ff7eb3"/>
+              <rect x="2" y="4" width="12" height="8" fill="#ff7eb3"/>
+              <rect x="4" y="8" width="8" height="6" fill="#7dd3fc"/>
+              <rect x="2" y="8" width="12" height="4" fill="#7dd3fc"/>
+              <rect x="4" y="6" width="4" height="4" fill="#ff7eb3"/>
+              <rect x="8" y="6" width="4" height="4" fill="#7dd3fc"/>
+            </svg>
+            <span style="font-size: 1.15rem; color: var(--mint); font-weight: bold;">★ 합격 기원 역사 오락실 ★</span>
+            <svg width="36" height="36" viewBox="0 0 16 16" shape-rendering="crispEdges">
+              <rect x="6" y="8" width="4" height="6" fill="#fde047"/>
+              <rect x="5" y="6" width="6" height="2" fill="#ff7eb3"/>
+              <rect x="6" y="3" width="4" height="3" fill="#ff7eb3"/>
+              <rect x="7" y="1" width="2" height="2" fill="#fde047"/>
+            </svg>
+          </div>
+          <div class="coin-blink">INSERT COIN TO START • PRESS START</div>
+          <div style="margin-top: 6px;">
+            <span class="mode-badge" style="background: var(--sky); color: #0f172a; font-size: 0.78rem;">📚 총 300제 탑재 완료 (아케이드 고유 200제 + 실전 기출 100제)</span>
+          </div>
+        </div>
+
+        <div class="mode-grid">
+          <!-- 카드 1: 아케이드 혼합 모드 (25문항) -->
+          <div class="mode-card">
+            <div>
+              <span class="mode-badge" style="background: var(--mint);">ARCADE MODE • 25문항</span>
+              <h2>🕹️ 아케이드 혼합 퀴즈</h2>
+              <p class="mode-desc">OX 퀴즈 + 4지선다 + 단답형이 한 세트(25문항)에 무작위 혼합 출제! 연속 콤보로 최고 점수에 도전하세요.</p>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">1) 급수(난이도) 선택</span>
+              <div class="pill-group" id="arcade-level-pills">
+                <button class="pill-btn active" data-val="basic" onclick="selectPill('arcade-level-pills', this)">기본 (4~6급)</button>
+                <button class="pill-btn" data-val="advanced" onclick="selectPill('arcade-level-pills', this)">심화 (1~3급)</button>
+              </div>
+
+              <span class="option-label" style="margin-top: 4px;">2) 시대(카테고리) 선택</span>
+              <div class="pill-group" id="arcade-era-pills">
+                <button class="pill-btn active-pink" data-val="all" onclick="selectPill('arcade-era-pills', this, 'active-pink')">전 범위</button>
+                <button class="pill-btn" data-val="ancient" onclick="selectPill('arcade-era-pills', this, 'active-pink')">선사~삼국</button>
+                <button class="pill-btn" data-val="goryeo" onclick="selectPill('arcade-era-pills', this, 'active-pink')">남북국~고려</button>
+                <button class="pill-btn" data-val="joseon" onclick="selectPill('arcade-era-pills', this, 'active-pink')">조선</button>
+                <button class="pill-btn" data-val="modern" onclick="selectPill('arcade-era-pills', this, 'active-pink')">근현대사</button>
+              </div>
+            </div>
+
+            <button class="btn-pixel btn-mint" onclick="startArcadeMode()">▶ 아케이드 25문항 START</button>
+          </div>
+
+          <!-- 카드 2: 실전 모의고사 모드 (50문항 5지선다 공식 기출 전용) -->
+          <div class="mode-card official">
+            <div>
+              <span class="mode-badge" style="background: var(--yellow);">OFFICIAL EXAM • 50문항 5지선다</span>
+              <h2>📜 실전 기출 모의고사</h2>
+              <p class="mode-desc">오직 <strong>한능검 공식 기출문제</strong>로만 구성된 50문항(100점 만점) 실전 시험! 종료 후 실제 급수 판정 및 약점 분석 제공.</p>
+            </div>
+
+            <div class="option-group">
+              <span class="option-label">1) 시험 급수 선택</span>
+              <div class="pill-group" id="exam-level-pills">
+                <button class="pill-btn active-yellow" data-val="advanced" onclick="selectPill('exam-level-pills', this, 'active-yellow')">심화 (1·2·3급)</button>
+                <button class="pill-btn" data-val="basic" onclick="selectPill('exam-level-pills', this, 'active-yellow')">기본 (4·5·6급)</button>
+              </div>
+
+              <span class="option-label" style="margin-top: 4px;">2) 실전 타이머 설정</span>
+              <div class="pill-group" id="exam-timer-pills">
+                <button class="pill-btn active" data-val="on" onclick="selectPill('exam-timer-pills', this)">실전 타이머 ON (80분/70분)</button>
+                <button class="pill-btn" data-val="off" onclick="selectPill('exam-timer-pills', this)">타이머 OFF (자유 풀이)</button>
+              </div>
+            </div>
+
+            <button class="btn-pixel btn-yellow" onclick="startOfficialExamMode()">📝 실전 50문항 응시하기</button>
+          </div>
+        </div>
+
+        <!-- 하단 오답 복습 전용 바 -->
+        <div class="mode-card" style="margin-top: 14px; flex-direction: row; align-items: center; flex-wrap: wrap; border-color: var(--pink);">
+          <div>
+            <span class="mode-badge" style="background: var(--pink);">REVIEW NOTE</span>
+            <h2 style="font-size: 1rem;">🩹 틀린 문제 다시 풀기 (오답 노트)</h2>
+            <p class="mode-desc">현재 저장된 오답: <strong id="wrong-count-badge" style="color: var(--yellow);">0문항</strong> (다시 맞히면 오답 노트에서 자동 졸업!)</p>
+          </div>
+          <div style="display: flex; gap: 8px;">
+            <button class="btn-pixel btn-pink" onclick="startWrongReviewMode()">🔄 오답 복습 시작</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           [화면 2] 아케이드 퀴즈 & 오답 복습 진행 화면
+           ====================================================================== -->
+      <section id="screen-arcade" class="screen">
+        <div class="hud-bar">
+          <div class="hud-stat">
+            <span>🎯 문항:</span>
+            <strong id="arc-progress-text" style="color: var(--yellow);">1 / 25</strong>
+          </div>
+          <div class="hud-stat">
+            <span>⭐ 점수:</span>
+            <strong id="arc-score-text" style="color: var(--mint);">0</strong>
+            <span id="arc-combo-badge" class="combo-badge" style="display:none;">COMBO x2</span>
+          </div>
+          <div class="hud-stat">
+            <span id="arc-mode-label" class="tag">심화 • 전 범위</span>
+          </div>
+        </div>
+
+        <div class="progress-track">
+          <div id="arc-progress-bar" class="progress-fill"></div>
+        </div>
+
+        <div id="arc-question-card" class="question-box">
+          <div class="q-meta">
+            <span id="arc-q-type" class="tag" style="background: var(--pink); color: #0f172a;">OX 퀴즈</span>
+            <span id="arc-q-era" class="tag">선사~삼국</span>
+            <span id="arc-q-level" class="tag">심화</span>
+          </div>
+          <p id="arc-q-text" class="q-text">문제 내용이 여기에 표시됩니다.</p>
+          <div id="arc-source-container"></div>
+        </div>
+
+        <!-- 유형별 답변 입력 영역 -->
+        <div id="arc-answer-area"></div>
+
+        <!-- 정답/오답 즉시 해설 피드백 -->
+        <div id="arc-feedback" class="feedback-panel">
+          <div id="arc-feedback-title" class="feedback-title"></div>
+          <p id="arc-feedback-desc" style="font-size: 0.9rem; color: var(--cream);"></p>
+          <div style="margin-top: 12px; text-align: right;">
+            <button id="btn-arc-next" class="btn-pixel btn-yellow" onclick="nextArcadeQuestion()">다음 문제 ▶</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           [화면 3] 실전 모의고사 (50문항 5지선다 공식 기출) 화면
+           ====================================================================== -->
+      <section id="screen-exam" class="screen">
+        <div class="exam-header">
+          <div>
+            <span id="exam-badge-title" class="mode-badge" style="background: var(--yellow); margin:0;">공식 기출 실전 모의고사 (심화)</span>
+            <strong id="exam-q-counter" style="margin-left: 8px; color: var(--mint);">1 / 50번</strong>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px;">
+            <span id="exam-timer-display" style="color: var(--pink); font-weight: bold;">⏱ 80:00</span>
+            <button class="btn-pixel btn-sky btn-sm" onclick="toggleOmrDrawer()">📋 OMR 답안지</button>
+            <button class="btn-pixel btn-pink btn-sm" onclick="confirmSubmitExam()">✅ 최종 제출</button>
+          </div>
+        </div>
+
+        <div class="question-box">
+          <div class="q-meta">
+            <span id="exam-q-source-tag" class="tag" style="background: var(--yellow); color: #0f172a;">공식 기출</span>
+            <span id="exam-q-point-tag" class="tag" style="background: var(--mint); color: #0f172a;">배점 2점</span>
+            <span id="exam-q-era-tag" class="tag">조선</span>
+          </div>
+          <p id="exam-q-text" class="q-text"></p>
+          <div id="exam-source-box" class="source-box" style="display:none;">
+            <span class="source-box-label">제시 자료 / 사료</span>
+            <div id="exam-source-content"></div>
+          </div>
+          <div id="exam-choices" class="choices-list" style="margin-top: 12px;"></div>
+        </div>
+
+        <div class="exam-nav">
+          <button class="btn-pixel btn-dark" onclick="moveExamQuestion(-1)">◀ 이전 문항</button>
+          <span id="exam-answered-count" style="font-size: 0.85rem; color: var(--sky);">마킹 완료: 0 / 50</span>
+          <button class="btn-pixel btn-dark" onclick="moveExamQuestion(1)">다음 문항 ▶</button>
+        </div>
+
+        <!-- OMR 빠른 이동 패널 -->
+        <div id="omr-drawer" class="omr-drawer">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:0.85rem; color:var(--yellow);">OMR 답안 현황 (번호 클릭 시 즉시 이동)</span>
+            <button class="btn-pixel btn-dark btn-sm" onclick="toggleOmrDrawer()">닫기 ✕</button>
+          </div>
+          <div id="omr-grid" class="omr-grid"></div>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           [화면 4] 결과 성적표 & 실전 급수 판정 + 부족한 점 코멘트 화면
+           ====================================================================== -->
+      <section id="screen-result" class="screen">
+        <div class="cert-card" style="text-align: center;">
+          <span id="res-mode-badge" class="mode-badge" style="background: var(--mint);">STAGE CLEAR!</span>
+          <h2 id="res-headline" style="font-size: 1.3rem; color: var(--yellow); margin-top: 4px;">시험 결과 리포트</h2>
+
+          <!-- 실전 모의고사 전용 급수 도장 -->
+          <div id="res-grade-section" style="display:none;">
+            <div id="res-grade-stamp" class="grade-stamp">심화 1급 합격!</div>
+            <p id="res-cutoff-info" style="font-size: 0.8rem; color: var(--text-muted);"></p>
+          </div>
+
+          <div style="display:flex; justify-content:center; gap:20px; flex-wrap:wrap; margin: 14px 0;">
+            <div>
+              <div style="font-size:0.78rem; color:var(--sky);">획득 점수</div>
+              <div id="res-score" style="font-size:1.5rem; font-weight:bold; color:var(--mint);">88점</div>
+            </div>
+            <div>
+              <div style="font-size:0.78rem; color:var(--sky);">정답 문항</div>
+              <div id="res-correct-count" style="font-size:1.5rem; font-weight:bold; color:var(--yellow);">44 / 50</div>
+            </div>
+          </div>
+
+          <!-- 시대별 분석 및 부족한 점 맞춤 코멘트 (실전 모의고사 & 아케이드 공통) -->
+          <div class="analysis-box">
+            <div style="font-size: 0.9rem; font-weight: bold; color: var(--yellow);">📊 시대별 성취도 & 취약점 진단 코멘트</div>
+            <div id="res-era-bars" class="era-bars"></div>
+            <div id="res-weakness-comment" class="weakness-comment"></div>
+          </div>
+
+          <!-- 랭킹 등록 폼 -->
+          <div id="res-ranking-register" style="margin-top: 14px; display:flex; justify-content:center; gap:8px; flex-wrap:wrap;">
+            <input id="player-nickname" class="retro-input" style="max-width: 210px;" maxlength="8" placeholder="닉네임 입력 (최대 8자)" />
+            <button class="btn-pixel btn-yellow" onclick="saveRankingRecord()">🏆 랭킹 등록</button>
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+          <button id="btn-retry-wrong-now" class="btn-pixel btn-pink" onclick="startWrongReviewMode()">🩹 이번 오답 바로 다시 풀기</button>
+          <button class="btn-pixel btn-mint" onclick="goHome()">🏠 메인 화면으로</button>
+        </div>
+      </section>
+
+      <!-- ======================================================================
+           [화면 5] 아케이드 랭킹 보드 화면
+           ====================================================================== -->
+      <section id="screen-ranking" class="screen">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom: 12px;">
+          <h2 style="color: var(--yellow); font-size: 1.2rem;">🏆 명예의 전당 (TOP 10)</h2>
+          <div class="pill-group">
+            <button id="rank-tab-arcade" class="pill-btn active" onclick="renderRankingTab('arcade')">아케이드 25문항</button>
+            <button id="rank-tab-exam" class="pill-btn" onclick="renderRankingTab('exam')">실전 모의고사 50문항</button>
+          </div>
+        </div>
+
+        <div class="question-box" style="padding: 12px; overflow-x: auto;">
+          <table class="ranking-table">
+            <thead>
+              <tr>
+                <th>순위</th>
+                <th>플레이어</th>
+                <th>점수 / 급수</th>
+                <th>세부 정보</th>
+                <th>날짜</th>
+              </tr>
+            </thead>
+            <tbody id="ranking-tbody"></tbody>
+          </table>
+        </div>
+
+        <div style="text-align: center; margin-top: 12px;">
+          <button class="btn-pixel btn-mint" onclick="goHome()">◀ 게임 화면으로 돌아가기</button>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 하단 오락실 데코 -->
+    <footer class="arcade-footer">
+      <span>🕹️ K-HISTORY PROFICIENCY ARCADE • GitHub Pages Ready</span>
+      <span class="coin-slot">CREDIT 01</span>
+    </footer>
+  </div>
+
+  <!-- 커스텀 모달 알림창 (alert/confirm 대체) -->
+  <div id="custom-modal" class="modal-overlay">
+    <div class="modal-box">
+      <h3 id="modal-title" style="color: var(--yellow); margin-bottom: 10px;">알림</h3>
+      <p id="modal-msg" style="font-size: 0.92rem; margin-bottom: 18px; color: var(--cream);"></p>
+      <div id="modal-actions" style="display:flex; justify-content:center; gap:10px;"></div>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       [데이터베이스 1] 아케이드 혼합 모드 전용 문제 DB (총 200제, 모두 고유 topicKey)
+       - 선사~삼국 40제(기본 20, 심화 20) / 남북국~고려 40제(기본 20, 심화 20)
+       - 조선 60제(기본 30, 심화 30) / 근현대사 60제(기본 30, 심화 30)
+       ========================================================================== */
+    const ARCADE_QUESTION_DB = [
+      // ==================== 1. 선사~삼국 시대 (40제) ====================
+      // --- 기본 (20제) ---
+      { id: 'arc_001', topicKey: 'anc_b_01', level: 'basic', era: 'ancient', type: 'ox', question: '구석기 시대 사람들은 주로 동굴이나 강가의 막집에서 살며 뗀석기를 사용하였다.', answer: 'O', explanation: '구석기 시대에는 사냥과 채집을 하며 이동 생활을 했고, 주먹도끼·찍개 등 뗀석기를 사용했습니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 구석기 시대의 생활과 도구(연천 전곡리·공주 석장리 유적 발굴 보고)' },
+      { id: 'arc_002', topicKey: 'anc_b_02', level: 'basic', era: 'ancient', type: 'short', question: '신석기 시대에 농경과 목축이 시작되면서 곡식을 저장하기 위해 만든 대표적 토기 이름은?', answer: '빗살무늬토기', aliases: ['빗살무늬 토기'], explanation: '신석기 시대의 대표적 토기는 끝이 뾰족하거나 둥근 빗살무늬토기입니다.' },
+      { id: 'arc_003', topicKey: 'anc_b_03', level: 'basic', era: 'ancient', type: 'ox', question: '신석기 시대에는 조·피·수수 등을 재배하는 농경이 시작되었으며, 철제 농기구를 이용해 깊이갈이를 하였다.', answer: 'X', explanation: '[X] 철제 농기구를 이용한 깊이갈이는 철기 시대 이후의 모습입니다. 신석기 시대에는 돌괭이·돌보습·돌낫 등 간석기를 이용해 농사를 지었습니다.', sourceBasis: '국사편찬위원회 한능검 출제 기준 - 신석기 시대 간석기 농경과 철기 시대 철제 농기구 보급 구분' },
+      { id: 'arc_004', topicKey: 'anc_b_04', level: 'basic', era: 'ancient', type: 'choice', question: '청동기 시대의 생활 모습으로 옳은 것은?', choices: ['① 뗀석기를 제작하여 사냥에 이용하였다.', '② 계급이 발생하여 거대한 고인돌을 축조하였다.', '③ 철제 농기구를 보급하여 깊이갈이를 하였다.', '④ 비파형 동검 대신 세형 동검을 처음 만들었다.'], answer: 1, explanation: '청동기 시대에는 사유 재산과 계급이 발생하면서 족장의 권력을 상징하는 고인돌이 만들어졌습니다.' },
+      { id: 'arc_005', topicKey: 'anc_b_05', level: 'basic', era: 'ancient', type: 'short', question: '단군왕검이 아사달에 도읍을 정하고 건국한 우리나라 최초의 국가는?', answer: '고조선', explanation: '기원전 2333년 단군왕검이 홍익인간의 이념을 내세워 고조선을 건국했습니다.' },
+      { id: 'arc_006', topicKey: 'anc_b_06', level: 'basic', era: 'ancient', type: 'choice', question: '고조선의 8조법 중 현재 전해지는 3개 조항의 내용으로 옳지 않은 것은?', choices: ['① 사람을 죽인 자는 즉시 죽인다.', '② 남에게 상처를 입힌 자는 곡식으로 갚는다.', '③ 도둑질한 자는 노비로 삼는다.', '④ 소와 말을 죽인 자는 사형에 처한다.'], answer: 3, explanation: '고조선 8조법은 생명 존중(살인 사형), 노동력 중시(상해 곡물 배상), 사유 재산 인정(절도 노비화)을 보여줍니다.' },
+      { id: 'arc_007', topicKey: 'anc_b_07', level: 'basic', era: 'ancient', type: 'ox', question: '철기 시대에는 벼농사가 발달하고 명도전·반량전·오수전 등 중국 화폐가 출토되어 중국과의 교류를 보여준다.', answer: 'O', explanation: '창원 다호리 유적에서 붓과 함께 중국 화폐가 출토되어 한자 사용과 대외 교류를 입증합니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 창원 다호리 유적 및 한반도 출토 중국 화폐(명도전·오수전) 사료' },
+      { id: 'arc_008', topicKey: 'anc_b_08', level: 'basic', era: 'ancient', type: 'short', question: '초기 국가 옥저에서 여자가 어릴 때 남자 집에 가서 자란 뒤 혼인하던 풍속은?', answer: '민며느리제', explanation: '옥저는 혼인 풍속으로 민며느리제, 장례 풍속으로 가족 공동 무덤인 골장제가 있었습니다.' },
+      { id: 'arc_009', topicKey: 'anc_b_09', level: 'basic', era: 'ancient', type: 'ox', question: '고구려 장수왕은 신라에 침입한 왜구를 격퇴해 주었으며, 이는 경주 호우총에서 출토된 청동 그릇(호우명 그릇)에 기록되어 있다.', answer: 'X', explanation: '[X] 신라 내물왕의 요청으로 군사를 보내 왜구를 격퇴한 고구려 왕은 장수왕이 아니라 광개토 대왕(400년)입니다.', sourceBasis: '『삼국사기』 신라본기 내물이사금조 및 경주 호우총 출토 을묘년명 청동 호우 명문' },
+      { id: 'arc_010', topicKey: 'anc_b_10', level: 'basic', era: 'ancient', type: 'short', question: '웅진(공주)에 위치한 벽돌무덤으로, 지석과 진묘수가 출토된 백제 왕릉은?', answer: '무령왕릉', aliases: ['무령왕 능'], explanation: '무령왕릉은 중국 남조(양)의 영향을 받은 벽돌무덤으로 피장자가 명확히 밝혀진 삼국 시대 왕릉입니다.' },
+      { id: 'arc_011', topicKey: 'anc_b_11', level: 'basic', era: 'ancient', type: 'short', question: '신라 법흥왕 때 이차돈의 순교를 계기로 공인된 종교는?', answer: '불교', explanation: '신라는 삼국 중 가장 늦게 법흥왕 때 이차돈의 순교를 계기로 불교를 공인했습니다.' },
+      { id: 'arc_012', topicKey: 'anc_b_12', level: 'basic', era: 'ancient', type: 'choice', question: '고구려 을지문덕이 살수에서 수나라 별동대를 크게 물리친 전투는?', choices: ['① 살수 대첩', '② 귀주 대첩', '③ 한산도 대첩', '④ 안시성 싸움'], answer: 0, explanation: '612년 을지문덕은 청천강(살수)에서 수나라 우중문의 30만 별동대를 격파했습니다.' },
+      { id: 'arc_013', topicKey: 'anc_b_13', level: 'basic', era: 'ancient', type: 'ox', question: '신라는 매소성 전투와 기벌포 해전에서 당나라 군대를 물리치고 삼국 통일을 완수하였다.', answer: 'O', explanation: '신라는 백제·고구려 멸망 후 한반도를 차지하려는 당과 맞서 매소성(675)·기벌포(676)에서 승리하며 삼국 통일을 이루었습니다.', sourceBasis: '『삼국사기』 신라본기 문무왕조 - 매소성·기벌포 대당 항전 기록' },
+      { id: 'arc_014', topicKey: 'anc_b_14', level: 'basic', era: 'ancient', type: 'choice', question: '백제 무왕 때 익산에 창건한 사찰로 현재 동양 최대 규모의 석탑 터가 남아 있는 곳은?', choices: ['① 미륵사', '② 황룡사', '③ 불국사', '④ 부석사'], answer: 0, explanation: '익산 미륵사지 석탑은 목탑에서 석탑으로 넘어가는 과도기 양식을 보여주는 현존 최고·최대 석탑입니다.' },
+      { id: 'arc_015', topicKey: 'anc_b_15', level: 'basic', era: 'ancient', type: 'short', question: '신라 지증왕 때 이사부를 파견하여 복속시킨 울릉도·독도 일대의 옛 나라는?', answer: '우산국', explanation: '지증왕 13년(512년) 하슬라주 군주 이사부가 우산국을 복속시켰습니다.' },
+      { id: 'arc_016', topicKey: 'anc_b_16', level: 'basic', era: 'ancient', type: 'ox', question: '신라의 골품제에서는 6두품 출신도 능력만 뛰어나면 최고 관등인 이벌찬(1관등)까지 승진할 수 있었다.', answer: 'X', explanation: '[X] 신라 골품제는 혈연에 따라 관등 승진의 상한선을 엄격히 제한하여, 6두품은 제6관등인 아찬까지만 승진할 수 있었습니다.', sourceBasis: '『삼국사기』 잡지 제7 직관(상) 및 국사편찬위원회 우리역사넷 - 신라 골품제 관등 상한선' },
+      { id: 'arc_017', topicKey: 'anc_b_17', level: 'basic', era: 'ancient', type: 'choice', question: '660년 황산벌 전투에서 계백의 결사대를 물리치고 사비성을 함락한 신라 장군은?', choices: ['① 김유신', '② 을지문덕', '③ 연개소문', '④ 장보고'], answer: 0, explanation: '김유신이 이끄는 신라군은 황산벌에서 계백의 5천 결사대를 물리치고 나당 연합군으로 사비성을 함락했습니다.' },
+      { id: 'arc_018', topicKey: 'anc_b_18', level: 'basic', era: 'ancient', type: 'short', question: '고구려의 고분 벽화로, 무덤 주인의 사냥 장면과 춤추는 무용수 그림이 그려진 무덤은?', answer: '무용총', explanation: '만주 지안(집안)에 위치한 무용총에는 수렵도와 무용도가 생동감 있게 그려져 있습니다.' },
+      { id: 'arc_019', topicKey: 'anc_b_19', level: 'basic', era: 'ancient', type: 'ox', question: '가야는 철이 많이 생산되어 낙랑과 왜에 철을 수출하였으며, 덩이쇠를 화폐처럼 사용하였다.', answer: 'O', explanation: '가야는 풍부한 철기 문화를 바탕으로 해상 무역을 전개했으나 중앙 집권 국가로 발전하지 못하고 신라에 병합되었습니다.', sourceBasis: '『삼국지』 위서 동이전 변진조 - 가야 철 생산 및 덩이쇠(철정) 화폐 사용 기록' },
+      { id: 'arc_020', topicKey: 'anc_b_20', level: 'basic', era: 'ancient', type: 'choice', question: '신라 선덕 여왕 때 건립된 동양에서 가장 오래된 천문대는?', choices: ['① 첨성대', '② 다보탑', '③ 석굴암', '④ 황룡사 9층 목탑'], answer: 0, explanation: '경주 첨성대는 선덕 여왕 때 건립되어 하늘의 별자리를 관측하고 농사에 활용했습니다.' },
+
+      // --- 심화 (20제) ---
+      { id: 'arc_021', topicKey: 'anc_a_01', level: 'advanced', era: 'ancient', type: 'choice', question: '구석기 시대 유적과 출토 유물의 연결이 옳지 않은 것은?', choices: ['① 연천 전곡리 - 아슐리안형 주먹도끼', '② 공주 석장리 - 금강 유역 구석기 유적', '③ 단양 수양개 - 슴베찌르개', '④ 양양 오산리 - 빗살무늬토기와 덧무늬토기'], answer: 3, explanation: '강원도 양양 오산리와 부산 동삼동은 대표적인 신석기 시대 유적지입니다.' },
+      { id: 'arc_022', topicKey: 'anc_a_02', level: 'advanced', era: 'ancient', type: 'short', question: '청동기 시대 지배층의 무덤에서 주로 출토되는 악기 모양의 청동 단검 이름은?', answer: '비파형 동검', aliases: ['비파형동검'], explanation: '비파형 동검과 거친무늬 거울, 미송리식 토기는 고조선의 세력 범위를 알려주는 청동기 유물입니다.' },
+      { id: 'arc_023', topicKey: 'anc_a_03', level: 'advanced', era: 'ancient', type: 'choice', question: '기원전 2세기경 위만이 고조선의 준왕을 몰아내고 왕위를 차지한 이후의 변화로 옳은 것은?', choices: ['① 한나라와 진번·임둔 등 주변 지역 사이의 중계 무역으로 번영하였다.', '② 부왕과 준왕 등 강력한 왕위를 세습하기 시작하였다.', '③ 연나라 장수 진개의 침략을 받아 서쪽 영토를 상실하였다.', '④ 한무제의 침략을 물리치고 낙랑군을 설치하였다.'], answer: 0, explanation: '위만 조선은 철기 문화를 본격 수용하고 중계 무역의 이익을 독점하며 강성해졌습니다.' },
+      { id: 'arc_024', topicKey: 'anc_a_04', level: 'advanced', era: 'ancient', type: 'short', question: '초기 국가 부여에서 12월에 하늘에 제사를 지내며 죄수를 풀어주던 제천 행사의 이름은?', answer: '영고', explanation: '부여는 수렵 사회의 전통이 남아 12월에 영고라는 제천 행사를 열었습니다.' },
+      { id: 'arc_025', topicKey: 'anc_a_05', level: 'advanced', era: 'ancient', type: 'choice', question: '삼한 사회에서 제사장인 천군이 다스리던 신성 지역으로, 죄인이 도망쳐 들어가도 잡아가지 못했던 곳은?', choices: ['① 소도', '② 책화', '③ 서옥', '④ 사출도'], answer: 0, explanation: '삼한에는 제사장 천군과 신성 지역인 소도가 존재하여 정치와 제사가 분리된 제정 분리 사회였음을 보여줍니다.' },
+      { id: 'arc_026', topicKey: 'anc_a_06', level: 'advanced', era: 'ancient', type: 'ox', question: '고구려 고국천왕은 을파소의 건의를 받아들여 봄에 곡식을 빌려주고 가을에 갚게 하는 진대법을 실시하였다.', answer: 'O', explanation: '고국천왕은 부족적 전통의 5부를 행정적 5부로 개편하고 진대법(194년)을 시행하여 농민 몰락을 방지했습니다.', sourceBasis: '『삼국사기』 고구려본기 고국천왕 16년조 - 을파소의 진대법 건의 및 시행 기록' },
+      { id: 'arc_027', topicKey: 'anc_a_07', level: 'advanced', era: 'ancient', type: 'short', question: '고구려 소수림왕이 율령을 반포하고 불교를 수용하며 수도에 설립한 최고 교육 기관은?', answer: '태학', explanation: '소수림왕(372년)은 전진으로부터 불교를 받아들이고 태학을 설립하여 유교 경전과 역사를 가르쳤습니다.' },
+      { id: 'arc_028', topicKey: 'anc_a_08', level: 'advanced', era: 'ancient', type: 'choice', question: '고구려 장수왕이 남진 정책을 본격적으로 추진하기 위해 수도를 옮긴 곳은?', choices: ['① 평양', '② 국내성', '③ 졸본', '④ 한성'], answer: 0, explanation: '장수왕은 427년 수도를 국내성에서 평양으로 천도하고 백제 한성을 함락했습니다.' },
+      { id: 'arc_029', topicKey: 'anc_a_09', level: 'advanced', era: 'ancient', type: 'choice', question: '백제 성왕이 수도를 사비(부여)로 옮기면서 국호를 일시적으로 고친 이름은?', choices: ['① 남부여', '② 후백제', '③ 대가야', '④ 마한'], answer: 0, explanation: '백제 성왕은 538년 웅진에서 사비로 천도하고, 부여 계승 의식을 강조하며 국호를 남부여로 고쳤습니다.' },
+      { id: 'arc_030', topicKey: 'anc_a_10', level: 'advanced', era: 'ancient', type: 'ox', question: '신라 법흥왕은 한강 유역을 차지한 뒤 단양 신라 적성비와 4개의 순수비를 건립하였다.', answer: 'X', explanation: '[X] 한강 유역을 차지하고 단양 신라 적성비와 북한산·창녕·황초령·마운령 순수비를 세운 신라 국왕은 법흥왕이 아니라 진흥왕입니다.', sourceBasis: '국사편찬위원회 한국사데이터베이스 - 단양 신라 적성비 및 진흥왕 4대 순수비 금석문' },
+      { id: 'arc_031', topicKey: 'anc_a_11', level: 'advanced', era: 'ancient', type: 'choice', question: '전기 가야 연맹을 주도하였으며 김해 대성동 고분군을 남긴 나라는?', choices: ['① 금관가야', '② 대가야', '③ 아라가야', '④ 성산가야'], answer: 0, explanation: '김해 지역의 금관가야는 전기 가야 연맹을 이끌었으나 고구려 광개토 대왕의 신라 구원 이후 쇠퇴했습니다.' },
+      { id: 'arc_032', topicKey: 'anc_a_12', level: 'advanced', era: 'ancient', type: 'short', question: '고구려 영양왕 때 이문진이 기존 역사서인 유기를 간추려 편찬한 역사서는?', answer: '신집', explanation: '고구려 영양왕 때 태학 박사 이문진이 유기 100권을 요약해 신집 5권을 편찬했습니다.' },
+      { id: 'arc_033', topicKey: 'anc_a_13', level: 'advanced', era: 'ancient', type: 'choice', question: '삼국 시대 불교 전파와 문화 교류에 대한 설명으로 옳지 않은 것은?', choices: ['① 백제 침류왕 때 동진의 승려 마라난타가 불교를 전하였다.', '② 고구려 승려 담징은 일본에 종이와 먹 제조법을 전하고 호류사 금당 벽화를 그렸다.', '③ 백제 노리사치계는 일본에 불경과 불상을 전하였다.', '④ 신라 혜초는 일본으로 건너가 아스카 문화 발전에 기여하였다.'], answer: 3, explanation: '신라 승려 혜초는 인도와 중앙아시아를 순례하고 왕오천축국전을 저술했습니다. 일본 아스카 문화에 기여한 고구려 승려는 혜자입니다.' },
+      { id: 'arc_034', topicKey: 'anc_a_14', level: 'advanced', era: 'ancient', type: 'ox', question: '신라 진평왕 때 원광은 화랑들에게 세속 5계를 지어주어 국가에 충성하고 살생을 가려서 할 것을 가르쳤다.', answer: 'O', explanation: '원광 법사가 제시한 세속 5계는 사군이충·사친이효·교우이신·임전무퇴·살생유택입니다.', sourceBasis: '『삼국사기』 열전 귀산조 및 『삼국유사』 권4 원광서학조' },
+      { id: 'arc_035', topicKey: 'anc_a_15', level: 'advanced', era: 'ancient', type: 'short', question: '백제 위덕왕이 아버지 성왕의 명복을 빌기 위해 건립한 절터에서 출토된 사리함의 사찰 이름은?', answer: '왕흥사', aliases: ['왕흥사지'], explanation: '부여 왕흥사지 출토 사리함 명문을 통해 위덕왕이 577년 창건했음이 밝혀졌습니다.' },
+      { id: 'arc_036', topicKey: 'anc_a_16', level: 'advanced', era: 'ancient', type: 'choice', question: '고구려의 5부 귀족들이 모여 국가의 중대사를 결정하던 귀족 회의 기구는?', choices: ['① 제가 회의', '② 정사암 회의', '③ 화백 회의', '④ 도병마사'], answer: 0, explanation: '고구려는 제가 회의, 백제는 정사암 회의, 신라는 만장일치제인 화백 회의를 운영했습니다.' },
+      { id: 'arc_037', topicKey: 'anc_a_17', level: 'advanced', era: 'ancient', type: 'ox', question: '고구려 무용총의 수렵도와 무용도는 회칠 없이 돌벽에 직접 그린 사신도로 도교의 방위신을 나타낸다.', answer: 'X', explanation: '[X] 무용총에는 무덤 주인의 사냥과 춤을 묘사한 수렵도·무용도가 그려져 있고, 회칠 없이 돌벽에 직접 그린 사신도는 강서대묘의 벽화입니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 고구려 고분 벽화의 변천(무용총과 강서대묘 비교)' },
+      { id: 'arc_038', topicKey: 'anc_a_18', level: 'advanced', era: 'ancient', type: 'short', question: '신라 진흥왕 때 거칠부 등이 왕명을 받아 편찬한 신라의 역사서는?', answer: '국사', explanation: '진흥왕은 국력을 과시하기 위해 거칠부에게 국사를 편찬하게 했습니다.' },
+      { id: 'arc_039', topicKey: 'anc_a_19', level: 'advanced', era: 'ancient', type: 'choice', question: '668년 평양성 함락 이후 고구려 부흥 운동을 이끈 인물과 근거지의 연결이 옳은 것은?', choices: ['① 검모잠 - 한성(재령)', '② 흑치상지 - 임존성', '③ 복신과 도침 - 주류성', '④ 견훤 - 완산주'], answer: 0, explanation: '고구려 부흥 운동은 검모잠(한성)·고연무(오골성) 등이, 백제 부흥 운동은 복신·도침(주류성), 흑치상지(임존성)가 이끌었습니다.' },
+      { id: 'arc_040', topicKey: 'anc_a_20', level: 'advanced', era: 'ancient', type: 'ox', question: '백제 산수무늬 벽돌은 신선 세계를 동경하는 도교 사상이 반영된 유물이다.', answer: 'O', explanation: '부여 규암리에서 출토된 산수무늬 벽돌은 산과 바위, 구름, 누각 등이 조화롭게 표현된 도교적 예술품입니다.', sourceBasis: '국립중앙박물관 소장 유물 해설 - 부여 규암리 출토 백제 산수무늬 벽돌' },
+
+      // ==================== 2. 남북국~고려 시대 (40제) ====================
+      // --- 기본 (20제) ---
+      { id: 'arc_041', topicKey: 'gor_b_01', level: 'basic', era: 'goryeo', type: 'short', question: '대조영이 고구려 유민과 말갈인을 이끌고 동모산 기슭에 건국한 나라는?', answer: '발해', explanation: '698년 대조영은 동모산에 발해를 세워 고구려 계승 의식을 표방했습니다.' },
+      { id: 'arc_042', topicKey: 'gor_b_02', level: 'basic', era: 'goryeo', type: 'short', question: '통일 신라 하대 장보고가 완도에 설치하여 해적을 소탕하고 해상 무역을 장악한 군사·무역 기지는?', answer: '청해진', explanation: '장보고는 완도에 청해진을 설치해 동아시아 해상 무역의 패권을 장악했습니다.' },
+      { id: 'arc_043', topicKey: 'gor_b_03', level: 'basic', era: 'goryeo', type: 'ox', question: '통일 신라 경덕왕 때 김대성의 발원으로 불국사와 석굴암이 창건되었다.', answer: 'O', explanation: '불국사와 석굴암은 통일 신라 불교 예술의 정수를 보여주는 유네스코 세계 유산입니다.', sourceBasis: '『삼국유사』 권5 효선편 대성효이세부모조 및 유네스코 세계유산 등재 기록' },
+      { id: 'arc_044', topicKey: 'gor_b_04', level: 'basic', era: 'goryeo', type: 'choice', question: '고려 태조 왕건이 호족을 견제하기 위해 호족의 자제를 개경에 머물게 한 제도는?', choices: ['① 기인 제도', '② 노비안검법', '③ 전시과', '④ 과거제'], answer: 0, explanation: '태조 왕건은 지방 호족을 통제하기 위해 기인 제도와 사심관 제도를 시행했습니다.' },
+      { id: 'arc_045', topicKey: 'gor_b_05', level: 'basic', era: 'goryeo', type: 'ox', question: '고려 태조 왕건은 쌍기의 건의를 받아들여 과거제를 처음 도입하고 노비안검법을 실시하였다.', answer: 'X', explanation: '[X] 과거제 도입(958년)과 노비안검법 시행은 태조 왕건이 아니라 제4대 국왕 광종의 왕권 강화 정책입니다.', sourceBasis: '『고려사』 세가 광종 7년·9년조 - 노비안검법 시행 및 쌍기 건의 과거제 도입 기록' },
+      { id: 'arc_046', topicKey: 'gor_b_06', level: 'basic', era: 'goryeo', type: 'short', question: '거란의 1차 침입 당시 서희가 소손녕과 외교 담판을 벌여 획득한 압록강 동쪽의 땅은?', answer: '강동 6주', aliases: ['강동6주'], explanation: '서희는 외교 담판을 통해 군사적 충돌 없이 강동 6주를 확보했습니다.' },
+      { id: 'arc_047', topicKey: 'gor_b_07', level: 'basic', era: 'goryeo', type: 'short', question: '고려 현종 때 강감찬이 거란의 3차 침입군을 크게 격파한 전투는?', answer: '귀주 대첩', aliases: ['귀주대첩'], explanation: '1019년 강감찬은 귀주에서 소배압이 이끄는 거란군을 궤멸시켰습니다.' },
+      { id: 'arc_048', topicKey: 'gor_b_08', level: 'basic', era: 'goryeo', type: 'ox', question: '몽골의 침입을 부처의 힘으로 물리치기 위해 강화도에서 조판한 팔만대장경은 현재 해인사 장경판전에 보관되어 있다.', answer: 'O', explanation: '재조대장경(팔만대장경)은 오탈자가 거의 없는 정교한 목판 인쇄술의 결정체입니다.', sourceBasis: '유네스코 세계기록유산(고려대장경판 및 제경판) 및 세계문화유산(해인사 장경판전) 등재 기록' },
+      { id: 'arc_049', topicKey: 'gor_b_09', level: 'basic', era: 'goryeo', type: 'short', question: '고려 정부가 개경 환도를 결정하자 이에 반발하여 강화도·진도·제주도로 이동하며 끝까지 대몽 항전을 벌인 부대는?', answer: '삼별초', explanation: '배중손·김통정이 이끈 삼별초는 1270년부터 1273년까지 자주적 대몽 항전을 전개했습니다.' },
+      { id: 'arc_050', topicKey: 'gor_b_10', level: 'basic', era: 'goryeo', type: 'choice', question: '고려 공민왕이 추진한 반원 자주 개혁 정책에 해당하는 것은?', choices: ['① 쌍성총관부 공격 및 수복', '② 팔만대장경 조판 시작', '③ 기인 제도 처음 시행', '④ 노비안검법 실시'], answer: 0, explanation: '공민왕은 무력을 동원해 원에 빼앗겼던 쌍성총관부를 공격하여 철령 이북의 영토를 되찾았습니다.' },
+      { id: 'arc_051', topicKey: 'gor_b_11', level: 'basic', era: 'goryeo', type: 'choice', question: '고려 시대에 제작된 현존 세계에서 가장 오래된 금속 활자본은?', choices: ['① 직지심체요절', '② 무구정광대다라니경', '③ 팔만대장경', '④ 삼국사기'], answer: 0, explanation: '1377년 청주 흥덕사에서 간행된 직지심체요절은 현존 세계 최고(最古)의 금속 활자본입니다.' },
+      { id: 'arc_052', topicKey: 'gor_b_12', level: 'basic', era: 'goryeo', type: 'short', question: '고려 말 문익점이 원나라에서 붓뚜껑에 씨앗을 숨겨 들여와 재배에 성공한 작물은?', answer: '목화', explanation: '문익점의 목화 재배 성공으로 백성들이 따뜻한 솜옷을 입을 수 있게 되었습니다.' },
+      { id: 'arc_053', topicKey: 'gor_b_13', level: 'basic', era: 'goryeo', type: 'ox', question: '고려 말 최무선은 화통도감을 설치하여 화약과 화포를 제작하고 진포 대첩에서 왜구를 격퇴하였다.', answer: 'O', explanation: '최무선이 개발한 화포는 진포 싸움(1380년)에서 왜선 500여 척을 불태우는 큰 전과를 거두었습니다.', sourceBasis: '『고려사』 열전 최무선조 - 화통도감 설치 및 진포 대첩 승전 기록' },
+      { id: 'arc_054', topicKey: 'gor_b_14', level: 'basic', era: 'goryeo', type: 'choice', question: '고려 시대 수도 개경 인근의 국제 무역항으로 아라비아 상인까지 왕래하며 코리아(Korea)라는 이름을 알린 곳은?', choices: ['① 벽란도', '② 청해진', '③ 울산항', '④ 당항성'], answer: 0, explanation: '예성강 어귀에 위치한 벽란도는 송·거란·여진·일본·아라비아 상인들이 드나든 국제 무역항이었습니다.' },
+      { id: 'arc_055', topicKey: 'gor_b_15', level: 'basic', era: 'goryeo', type: 'short', question: '통일 신라 불국사 경내에 있는 석탑으로, 석가탑으로도 불리며 내부에서 무구정광대다라니경이 발견된 탑은?', answer: '불국사 삼층 석탑', aliases: ['불국사삼층석탑', '석가탑'], explanation: '불국사 삼층 석탑(석가탑) 해체 수리 과정에서 현존 세계 최고(最古) 목판 인쇄물인 무구정광대다라니경이 발견되었습니다.' },
+      { id: 'arc_056', topicKey: 'gor_b_16', level: 'basic', era: 'goryeo', type: 'ox', question: '발해는 지배층에 말갈인이 다수를 차지하였고 신라 문화를 계승하여 9주 5소경 체제를 운영하였다.', answer: 'X', explanation: '[X] 발해는 고구려 유민이 지배층의 다수를 차지하며 고구려 문화를 계승했고, 지방 행정은 5경 15부 62주 체제를 갖추었습니다. 9주 5소경은 통일 신라의 제도입니다.', sourceBasis: '『신당서』 발해전 및 국사편찬위원회 우리역사넷 - 발해의 고구려 계승과 5경 15부 62주' },
+      { id: 'arc_057', topicKey: 'gor_b_17', level: 'basic', era: 'goryeo', type: 'choice', question: '고려 충렬왕 때 승려 일연이 단군 신화를 비롯한 고대의 설화와 불교사를 정리해 저술한 역사서는?', choices: ['① 삼국유사', '② 삼국사기', '③ 제왕운기', '④ 동명왕편'], answer: 0, explanation: '일연의 삼국유사는 단군 왕검의 고조선 건국 이야기를 수록하여 민족의 자주 의식을 고취했습니다.' },
+      { id: 'arc_058', topicKey: 'gor_b_18', level: 'basic', era: 'goryeo', type: 'short', question: '900년 완산주(전주)를 도읍으로 후백제를 건국한 인물은?', answer: '견훤', explanation: '견훤은 신라 말 혼란기에 서남해 방위 군인 출신으로 후백제를 세웠습니다.' },
+      { id: 'arc_059', topicKey: 'gor_b_19', level: 'basic', era: 'goryeo', type: 'ox', question: '고려 시대에는 관리에게 관직 복무의 대가로 토지의 소유권 자체를 영구히 지급하는 전시과 제도가 시행되었다.', answer: 'X', explanation: '[X] 고려의 전시과는 토지의 소유권이 아니라 조세를 거둘 수 있는 수조권만을 지급하고, 관리가 사망하거나 퇴직하면 국가에 반납하게 한 제도입니다.', sourceBasis: '『고려사』 식화지 전제 전시과조 - 수조권 지급 및 반납 규정' },
+      { id: 'arc_060', topicKey: 'gor_b_20', level: 'basic', era: 'goryeo', type: 'choice', question: '고려 시대에 국가의 안녕과 부처의 가호를 빌기 위해 매년 열린 불교 행사 두 가지는?', choices: ['① 연등회와 팔관회', '② 영고와 동맹', '③ 무천과 소도', '④ 기우제와 사직제'], answer: 0, explanation: '태조 왕건의 훈요 10조에서도 강조된 연등회와 팔관회는 고려의 대표적 국가 행사였습니다.' },
+
+      // --- 심화 (20제) ---
+      { id: 'arc_061', topicKey: 'gor_a_01', level: 'advanced', era: 'goryeo', type: 'ox', question: '발해는 전성기인 선왕 때 대부분의 말갈족을 복속하고 5경 15부 62주 체제를 갖추어 해동성국이라 불렸다.', answer: 'O', explanation: '발해 선왕은 최대 영토를 확보하고 지방 행정 조직을 완비하여 중국으로부터 해동성국이라 칭송받았습니다.', sourceBasis: '『신당서』 권219 북적열전 발해조 - 선왕 대인수 시기 영토 확장 및 해동성국 기록' },
+      { id: 'arc_062', topicKey: 'gor_a_02', level: 'advanced', era: 'goryeo', type: 'choice', question: '통일 신라 신문왕 때의 개혁 정책으로 옳은 것은?', choices: ['① 녹읍을 부활시키고 관료전을 폐지하였다.', '② 국학을 설립하고 9서당 10정을 정비하였다.', '③ 독서삼품과를 처음 시행하였다.', '④ 정전(丁田)을 백성에게 지급하였다.'], answer: 1, explanation: '신문왕은 관료전을 지급하고 녹읍을 폐지했으며, 국학을 설립하고 9서당 10정 군사 제도를 완비했습니다.' },
+      { id: 'arc_063', topicKey: 'gor_a_03', level: 'advanced', era: 'goryeo', type: 'short', question: '고려 성종에게 시무 28조를 올려 유교 정치 이념의 확립과 12목 지방관 파견을 건의한 유학자는?', answer: '최승로', explanation: '최승로는 성종에게 시무 28조를 건의하여 고려 유교 정치 체제의 기틀을 마련했습니다.' },
+      { id: 'arc_064', topicKey: 'gor_a_04', level: 'advanced', era: 'goryeo', type: 'choice', question: '고려 숙종 때 윤관의 건의로 여진 정벌을 위해 편성한 특수 부대는?', choices: ['① 별무반', '② 삼별초', '③ 도방', '④ 훈련도감'], answer: 0, explanation: '윤관은 신기군·신보군·항마군으로 구성된 별무반을 이끌고 여진을 정벌해 동북 9성을 축조했습니다.' },
+      { id: 'arc_065', topicKey: 'gor_a_05', level: 'advanced', era: 'goryeo', type: 'ox', question: '김부식을 비롯한 개경파 문벌 귀족들은 풍수지리설을 내세워 서경 천도와 금국 정벌을 주장하였다.', answer: 'X', explanation: '[X] 서경 천도와 칭제건원·금국 정벌을 주장한 인물은 묘청·정지상 등 서경파이며, 김부식 등 개경파는 사대 외교를 주장하며 이를 반대했습니다.', sourceBasis: '『고려사』 열전 묘청조 - 인종 시기 서경 천도 운동과 개경파·서경파 대립' },
+      { id: 'arc_066', topicKey: 'gor_a_06', level: 'advanced', era: 'goryeo', type: 'choice', question: '고려 무신 정권 시기 최충헌이 설치한 최고 권력 기구는?', choices: ['① 교정도감', '② 정방', '③ 중방', '④ 서방'], answer: 0, explanation: '최충헌은 교정도감을 설치하고 그 장관인 교정별감이 되어 국정을 장악했습니다.' },
+      { id: 'arc_067', topicKey: 'gor_a_07', level: 'advanced', era: 'goryeo', type: 'short', question: '고려 인종 때 김부식이 유교적 합리주의 사관에 입각해 기전체로 편찬한 현존 최고(最古)의 역사서는?', answer: '삼국사기', explanation: '김부식은 1145년 기전체 역사서인 삼국사기를 편찬했습니다.' },
+      { id: 'arc_068', topicKey: 'gor_a_08', level: 'advanced', era: 'goryeo', type: 'choice', question: '통일 신라 말 호족 세력의 사상적 기반이 되었으며, 개인의 참선과 깨달음을 중시한 불교 종파는?', choices: ['① 선종', '② 교종', '③ 천태종', '④ 법상종'], answer: 0, explanation: '선종은 경전 해석보다 실천적 수행과 깨달음을 강조하여 지방 호족들의 큰 호응을 얻었습니다.' },
+      { id: 'arc_069', topicKey: 'gor_a_09', level: 'advanced', era: 'goryeo', type: 'short', question: '통일 신라 하대 6두품 출신 유학자 최치원이 진성 여왕에게 올린 개혁안의 이름은?', answer: '시무 10조', aliases: ['시무10조', '시무십조'], explanation: '당에서 귀국한 최치원은 골품제의 모순을 비판하며 진성 여왕에게 시무 10조를 건의했으나 받아들여지지 않았습니다.' },
+      { id: 'arc_070', topicKey: 'gor_a_10', level: 'advanced', era: 'goryeo', type: 'ox', question: '발해 문왕은 당과 친선 관계를 맺고 수도를 상경 용천부로 옮겼으며, 3성 6부제를 정비하였다.', answer: 'O', explanation: '발해는 당의 3성 6부제를 수용하면서도 명칭을 충·인·의·지·예·신으로 바꾸어 독자적으로 운영했습니다.', sourceBasis: '『신당서』 발해전 및 국사편찬위원회 우리역사넷 - 발해 문왕 대흠무의 제도 정비' },
+      { id: 'arc_071', topicKey: 'gor_a_11', level: 'advanced', era: 'goryeo', type: 'choice', question: '고려 중기 최충이 설립한 사학 12도의 융성에 대응하여 예종이 관학 진흥을 위해 설치한 장학 재단은?', choices: ['① 양현고', '② 혜민국', '③ 제위보', '④ 대비원'], answer: 0, explanation: '예종은 국자감에 전문 강좌인 7재를 두고 장학 재단인 양현고를 설치해 관학을 육성했습니다.' },
+      { id: 'arc_072', topicKey: 'gor_a_12', level: 'advanced', era: 'goryeo', type: 'short', question: '고려 문종 때의 문벌 귀족으로, 딸들을 왕실에 시집보내며 세력을 키웠으나 난을 일으켜 몰락한 인물은?', answer: '이자겸', explanation: '인주 이씨 이자겸은 예종과 인종의 장인이 되어 권력을 독점하다 1126년 이자겸의 난을 일으켰습니다.' },
+      { id: 'arc_073', topicKey: 'gor_a_13', level: 'advanced', era: 'goryeo', type: 'ox', question: '최씨 무신 정권 시기 만적은 개경에서 노비들을 모아 “왕후장상의 씨가 따로 있느냐”며 신분 해방 운동을 도모하였다.', answer: 'O', explanation: '최충헌의 사노비였던 만적은 천민 출신 이의민이 최고 권력자가 된 것을 보고 신분제 타파를 꾀했습니다.', sourceBasis: '『고려사』 권129 열전 반역 최충헌조 - 1198년 만적의 난 모의 기록' },
+      { id: 'arc_074', topicKey: 'gor_a_14', level: 'advanced', era: 'goryeo', type: 'choice', question: '대몽 항쟁기 처인성 전투에서 몽골 장수 살리타를 사살하며 승리한 승장은?', choices: ['① 김윤후', '② 박서', '③ 김통정', '④ 배중손'], answer: 0, explanation: '김윤후는 처인성 부곡민들과 함께 살리타를 사살했고, 이후 충주성 전투에서도 노비 문서를 불태우며 승리했습니다.' },
+      { id: 'arc_075', topicKey: 'gor_a_15', level: 'advanced', era: 'goryeo', type: 'short', question: '고려 후기 이규보가 고구려 동명왕의 건국 영웅담을 서사시로 읊어 민족적 자긍심을 드러낸 작품은?', answer: '동명왕편', explanation: '무신 집권기 이규보는 동명왕편을 통해 고구려 계승 의식을 강조했습니다.' },
+      { id: 'arc_076', topicKey: 'gor_a_16', level: 'advanced', era: 'goryeo', type: 'choice', question: '고려 시대 일반 백성(백정)이 거주하던 일반 행정 구역과 달리 세금과 역에서 차별받던 특수 행정 구역은?', choices: ['① 향·부곡·소', '② 5도 양계', '③ 3경', '④ 12목'], answer: 0, explanation: '향·부곡은 농업에, 소는 수공업·광업에 종사하며 일반 군현민보다 무거운 조세와 역을 부담했습니다.' },
+      { id: 'arc_077', topicKey: 'gor_a_17', level: 'advanced', era: 'goryeo', type: 'ox', question: '고려 시대에는 장자 단독 상속이 엄격히 법제화되어 딸에게는 재산이 상속되지 않았고 여성의 재혼이 금지되었다.', answer: 'X', explanation: '[X] 고려 시대에는 부모의 유산을 자녀에게 균분 상속하였고, 여성이 호주가 되거나 재혼하는 것이 비교적 자유로웠습니다. 장자 우대 상속과 재혼 금지는 조선 후기에 강화된 모습입니다.', sourceBasis: '『고려사』 형법지 호혼조 및 국사편찬위원회 우리역사넷 - 고려 시대 가족 제도와 여성의 지위' },
+      { id: 'arc_078', topicKey: 'gor_a_18', level: 'advanced', era: 'goryeo', type: 'short', question: '고려 충렬왕 때 안향이 원나라에서 도입한 유학 사상으로, 신진 사대부의 개혁 이념이 된 학문은?', answer: '성리학', explanation: '안향이 도입한 성리학은 이제현을 거쳐 정몽주·정도전 등 신진 사대부에게 계승되었습니다.' },
+      { id: 'arc_079', topicKey: 'gor_a_19', level: 'advanced', era: 'goryeo', type: 'choice', question: '고려 시대 빈민 구제를 위해 춘대추납(봄에 빌려주고 가을에 갚음) 방식으로 운영된 곡물 대여 기관은?', choices: ['① 의창', '② 상평창', '③ 혜민국', '④ 동서대비원'], answer: 0, explanation: '의창은 태조의 흑창을 성종 때 개편한 빈민 구제 기구이며, 상평창은 물가 조절 기관입니다.' },
+      { id: 'arc_080', topicKey: 'gor_a_20', level: 'advanced', era: 'goryeo', type: 'ox', question: '안동 봉정사 극락전과 영주 부석사 무량수전은 기둥 위뿐만 아니라 기둥 사이에도 공포를 짜 올린 다포 양식의 대표적 건축물이다.', answer: 'X', explanation: '[X] 안동 봉정사 극락전, 영주 부석사 무량수전, 예산 수덕사 대웅전은 기둥 위에만 공포를 올린 고려 후기의 대표적 주심포 양식 건축물입니다.', sourceBasis: '국가유산청(문화재청) 국가유산포털 - 봉정사 극락전·부석사 무량수전 주심포 양식 해설' },
+
+      // ==================== 3. 조선 시대 (60제) ====================
+      // --- 기본 (30제) ---
+      { id: 'arc_081', topicKey: 'jos_b_01', level: 'basic', era: 'joseon', type: 'ox', question: '세종 대왕은 집현전을 설치하고 훈민정음을 창제하여 반포하였다.', answer: 'O', explanation: '세종은 1443년 훈민정음을 창제하고 1446년에 반포했습니다.', sourceBasis: '『세종실록』 25년 12월 및 28년 9월 - 훈민정음 창제·반포 기록' },
+      { id: 'arc_082', topicKey: 'jos_b_02', level: 'basic', era: 'joseon', type: 'short', question: '세조 때 편찬을 시작하여 성종 때 완성 반포된 조선의 최고 통치 법전은?', answer: '경국대전', explanation: '경국대전은 조선의 유교적 법치 국가 체제를 완성한 기본 법전입니다.' },
+      { id: 'arc_083', topicKey: 'jos_b_03', level: 'basic', era: 'joseon', type: 'short', question: '임진왜란 당시 이순신이 학익진 전술을 사용하여 일본 수군을 크게 무찌른 해전은?', answer: '한산도 대첩', aliases: ['한산도대첩'], explanation: '1592년 이순신은 한산도 앞바다에서 학익진으로 일본 수군을 격파해 제해권을 장악했습니다.' },
+      { id: 'arc_084', topicKey: 'jos_b_04', level: 'basic', era: 'joseon', type: 'ox', question: '병자호란 당시 인조는 강화도로 피신하여 청나라 군대에 맞서 40여 일간 항전하였다.', answer: 'X', explanation: '[X] 병자호란(1636년) 당시 왕실 일부는 강화도로 피신했으나, 인조 본인은 길이 막혀 남한산성으로 들어가 40여 일간 항전한 뒤 삼전도에서 화의를 맺었습니다.', sourceBasis: '『인조실록』 14년 12월~15년 1월 - 병자호란과 남한산성 항전 기록' },
+      { id: 'arc_085', topicKey: 'jos_b_05', level: 'basic', era: 'joseon', type: 'choice', question: '영조가 탕평책을 추진하면서 실시한 정책으로 옳지 않은 것은?', choices: ['① 균역법 시행', '② 탕평비 건립', '③ 서원 대폭 정리', '④ 비변사 폐지'], answer: 3, explanation: '비변사를 폐지하고 의정부와 삼군부의 기능을 회복시킨 인물은 흥선 대원군입니다.' },
+      { id: 'arc_086', topicKey: 'jos_b_06', level: 'basic', era: 'joseon', type: 'short', question: '조선 후기 전국을 직접 답사하여 과학적이고 정밀한 대동여지도를 제작한 지리학자는?', answer: '김정호', explanation: '김정호는 10리마다 눈금을 표시하고 목판으로 인쇄할 수 있는 대동여지도를 제작했습니다.' },
+      { id: 'arc_087', topicKey: 'jos_b_07', level: 'basic', era: 'joseon', type: 'choice', question: '1811년 세도 정치의 모순과 서북 지방에 대한 차별에 반발하여 평안도에서 일어난 농민 봉기는?', choices: ['① 홍경래의 난', '② 임술 농민 봉기', '③ 이괄의 난', '④ 만적의 난'], answer: 0, explanation: '홍경래는 몰락 양반과 광산 노동자, 농민을 규합해 청천강 이북 지역을 일시 장악했습니다.' },
+      { id: 'arc_088', topicKey: 'jos_b_08', level: 'basic', era: 'joseon', type: 'ox', question: '경주의 몰락 양반 최제우가 창시한 동학은 인내천 사상을 바탕으로 인간 평등을 주장하였다.', answer: 'O', explanation: '동학은 서학(천주교)에 대응하여 창시되었으며 사람이 곧 하늘이라는 인내천 사상을 내세웠습니다.', sourceBasis: '『동경대전』·『용담유사』 및 국사편찬위원회 우리역사넷 - 최제우의 동학 창시와 평등 사상' },
+      { id: 'arc_089', topicKey: 'jos_b_09', level: 'basic', era: 'joseon', type: 'short', question: '조선 건국 직후 한양 천도와 궁궐·종묘 설계, 조선경국전 저술을 주도한 개국 공신은?', answer: '정도전', explanation: '정도전은 재상 중심의 정치 체제를 구상하며 조선의 통치 기틀을 마련했습니다.' },
+      { id: 'arc_090', topicKey: 'jos_b_10', level: 'basic', era: 'joseon', type: 'choice', question: '조선 시대 언론 기능을 담당한 삼사(사헌부·사간원·홍문관)의 역할로 옳은 것은?', choices: ['① 왕과 고위 관리의 잘못을 비판하고 권력 독점을 견제하였다.', '② 국방과 군사 작전을 총괄 지휘하였다.', '③ 외국 사신을 접대하고 외교 문서를 작성하였다.', '④ 전국의 토지 대장과 호적을 관리하였다.'], answer: 0, explanation: '삼사는 3사의 언론 활동과 서경권을 통해 왕권과 신권의 조화를 이루었습니다.' },
+      { id: 'arc_091', topicKey: 'jos_b_11', level: 'basic', era: 'joseon', type: 'short', question: '세종 때 장영실 등이 제작한 물시계로, 시각에 따라 자동으로 종과 북이 울리던 기구는?', answer: '자격루', explanation: '자격루는 자동 시보 장치를 갖춘 물시계로 표준 시계 역할을 했습니다.' },
+      { id: 'arc_092', topicKey: 'jos_b_12', level: 'basic', era: 'joseon', type: 'ox', question: '조선 시대 최고 국립 교육 기관은 한양의 성균관이며, 지방 각 군현에는 향교가 설치되었다.', answer: 'O', explanation: '양반 자제들은 서당에서 기초를 배우고 사부학당이나 향교를 거쳐 문과에 응시했습니다.', sourceBasis: '『경국대전』 예전 제과·학교조 - 성균관과 사부학당·향교 학제 규정' },
+      { id: 'arc_093', topicKey: 'jos_b_13', level: 'basic', era: 'joseon', type: 'choice', question: '임진왜란 3대 대첩 중 하나로 김시민 장군이 관군과 의병을 이끌고 왜군을 물리친 전투는?', choices: ['① 진주 대첩', '② 귀주 대첩', '③ 살수 대첩', '④ 봉오동 전투'], answer: 0, explanation: '임진왜란 3대 대첩은 이순신의 한산도 대첩, 김시민의 진주 대첩(1차), 권율의 행주 대첩입니다.' },
+      { id: 'arc_094', topicKey: 'jos_b_14', level: 'basic', era: 'joseon', type: 'short', question: '임진왜란 때 이순신 장군이 직접 기록한 전쟁 일기로 유네스코 세계 기록 유산에 등재된 책은?', answer: '난중일기', explanation: '난중일기는 임진왜란 당시 해전의 상황과 이순신의 애민 정신이 생생히 담긴 기록입니다.' },
+      { id: 'arc_095', topicKey: 'jos_b_15', level: 'basic', era: 'joseon', type: 'ox', question: '영조는 아버지 사도 세자의 묘를 수원으로 옮기고 신도시 수원 화성을 건설하였다.', answer: 'X', explanation: '[X] 아버지 사도 세자(장헌세자)의 묘를 수원으로 옮기고 정약용의 거중기를 활용해 수원 화성을 건설한 국왕은 영조가 아니라 정조입니다.', sourceBasis: '『정조실록』 18년~20년 및 유네스코 세계문화유산(수원 화성) 등재 기록' },
+      { id: 'arc_096', topicKey: 'jos_b_16', level: 'basic', era: 'joseon', type: 'choice', question: '조선 후기 풍속화의 대가로 씨름도, 서당, 무동 등 서민들의 일상을 생동감 있게 그린 화가는?', choices: ['① 김홍도', '② 안견', '③ 강세황', '④ 정선'], answer: 0, explanation: '단원 김홍도는 구수하고 해학적인 서민 풍속화를 남겼으며, 신윤복은 양반과 부녀자의 풍류를 즐겨 그렸습니다.' },
+      { id: 'arc_097', topicKey: 'jos_b_17', level: 'basic', era: 'joseon', type: 'short', question: '조선 후기 우리나라의 실제 산천을 직접 보고 그린 진경산수화를 개척하여 인왕제색도를 남긴 화가는?', answer: '정선', explanation: '겸재 정선은 중국 화풍 모방에서 벗어나 금강전도와 인왕제색도 등 진경산수화를 완성했습니다.' },
+      { id: 'arc_098', topicKey: 'jos_b_18', level: 'basic', era: 'joseon', type: 'ox', question: '조선 후기에는 모내기법(이앙법)이 전국으로 확산되면서 벼와 보리의 이모작이 가능해지고 농업 생산력이 크게 늘었다.', answer: 'O', explanation: '모내기법 보급으로 김매기 노동력이 줄어들면서 한 사람이 넓은 토지를 경작하는 광작이 성행했습니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 조선 후기 이앙법 보급과 광작·이모작의 확산' },
+      { id: 'arc_099', topicKey: 'jos_b_19', level: 'basic', era: 'joseon', type: 'choice', question: '조선 후기 유교적 덕목인 충·효·열을 장려하고 서민의 윤리 의식을 높이기 위해 편찬·보급된 그림책은?', choices: ['① 삼강행실도', '② 동의보감', '③ 농사직설', '④ 직지심체요절'], answer: 0, explanation: '삼강행실도는 충신·효자·열녀의 사례를 그림과 한글 풀이로 담아 백성 교화에 활용했습니다.' },
+      { id: 'arc_100', topicKey: 'jos_b_20', level: 'basic', era: 'joseon', type: 'short', question: '광해군 때 허준이 우리 풍토에 맞는 약재와 치료법을 집대성하여 편찬한 의학 백과사전은?', answer: '동의보감', explanation: '동의보감은 동아시아 의학 발전에 큰 영향을 미쳤으며 유네스코 세계 기록 유산으로 등재되었습니다.' },
+      { id: 'arc_101', topicKey: 'jos_b_21', level: 'basic', era: 'joseon', type: 'ox', question: '조선 시대에는 법제적으로 천민에게도 과거(문과)에 응시하여 고위 관직에 오를 수 있는 자격이 부여되었다.', answer: 'X', explanation: '[X] 조선은 양천제에 따라 법적으로 양인과 천민으로 구분되었으며, 과거 응시 자격은 양인 이상에게만 주어졌고 천민(노비 등)은 응시할 수 없었습니다.', sourceBasis: '『경국대전』 예전 제과조 - 과거 응시 결격 사유(천인·재가녀 자손 제한) 규정' },
+      { id: 'arc_102', topicKey: 'jos_b_22', level: 'basic', era: 'joseon', type: 'choice', question: '세종 때 여진족을 몰아내고 압록강과 두만강 유역에 개척한 국경 지역은?', choices: ['① 4군 6진', '② 강동 6주', '③ 동북 9성', '④ 쌍성총관부'], answer: 0, explanation: '세종은 최윤덕을 보내 4군을, 김종서를 보내 6진을 개척하여 오늘날의 한반도 국경선을 확정했습니다.' },
+      { id: 'arc_103', topicKey: 'jos_b_23', level: 'basic', era: 'joseon', type: 'short', question: '조선 후기 국가 재정 부족을 보충하기 위해 곡식이나 돈을 받고 관직 임명장을 발급해 준 문서는?', answer: '공명첩', explanation: '이름란이 비어 있는 공명첩 매매로 부농층이 양반 신분을 획득하며 신분제 동요가 가속화되었습니다.' },
+      { id: 'arc_104', topicKey: 'jos_b_24', level: 'basic', era: 'joseon', type: 'ox', question: '조선 후기에는 전국 각지에 5일마다 열리는 장시가 발달하였고, 장시를 돌아다니며 물건을 파는 보부상이 활약하였다.', answer: 'O', explanation: '18세기 후반에는 전국에 약 1,000여 개의 장시가 형성되어 하나의 유통망으로 연결되었습니다.', sourceBasis: '『만기요람』 재용편 각도 장시조 및 국사편찬위원회 우리역사넷 - 조선 후기 장시와 보부상' },
+      { id: 'arc_105', topicKey: 'jos_b_25', level: 'basic', era: 'joseon', type: 'choice', question: '임진왜란 이후 일본 에도 막부의 요청으로 파견된 외교 사절단은?', choices: ['① 통신사', '② 연행사', '③ 보빙사', '④ 수신사'], answer: 0, explanation: '통신사는 외교 사절이자 조선의 선진 학문과 문화를 일본에 전파하는 문화 사절단 역할을 했습니다.' },
+      { id: 'arc_106', topicKey: 'jos_b_26', level: 'basic', era: 'joseon', type: 'short', question: '조선 시대 역대 국왕의 재위 기간 역사를 편년체로 기록하여 춘추관과 4대 사고에 보관한 유네스코 세계 기록 유산은?', answer: '조선왕조실록', aliases: ['조선 왕조 실록'], explanation: '조선왕조실록은 태조부터 철종까지 472년간의 역사를 기록한 방대한 역사서입니다.' },
+      { id: 'arc_107', topicKey: 'jos_b_27', level: 'basic', era: 'joseon', type: 'ox', question: '정조는 능력이 뛰어난 서얼 출신 학자인 이덕무·유득공·박제가 등을 규장각 검서관으로 등용하였다.', answer: 'O', explanation: '정조는 탕평책의 일환으로 서얼 차별을 완화하고 규장각 검서관으로 등용해 학문 연구에 참여시켰습니다.', sourceBasis: '『정조실록』 3년 3월 - 서얼 출신 이덕무·유득공·박제가·서이수 규장각 검서관 임명 기록' },
+      { id: 'arc_108', topicKey: 'jos_b_28', level: 'basic', era: 'joseon', type: 'choice', question: '조선 후기 서민들이 즐긴 대표적 한글 소설로 양반 사회의 위선과 탐관오리의 횡포를 풍자한 작품은?', choices: ['① 홍길동전과 춘향전', '② 왕오천축국전', '③ 삼국사기', '④ 제왕운기'], answer: 0, explanation: '허균의 홍길동전과 판소리계 소설인 춘향전·흥부전 등은 서민 의식의 성장을 보여줍니다.' },
+      { id: 'arc_109', topicKey: 'jos_b_29', level: 'basic', era: 'joseon', type: 'short', question: '인조반정 이후 집권한 서인이 명을 가까이하고 후금을 배척하는 정책을 펴면서 발생한 두 차례의 호란 중 1627년 일어난 전쟁은?', answer: '정묘호란', explanation: '1627년 정묘호란 당시 정봉수와 이립 등이 의병을 일으켜 항전했으며, 이후 1636년 병자호란이 일어났습니다.' },
+      { id: 'arc_110', topicKey: 'jos_b_30', level: 'basic', era: 'joseon', type: 'ox', question: '조선 시대에는 고려 시대와 마찬가지로 지방관이 파견되지 않은 속현이 전국 군현의 절반 이상을 차지하였다.', answer: 'X', explanation: '[X] 고려 시대에는 주현보다 속현이 많았으나, 조선은 태종·세종 대를 거치며 전국의 모든 군현에 수령(지방관)을 파견하여 속현을 모두 없앴습니다.', sourceBasis: '『경국대전』 이전 외관직조 및 국사편찬위원회 우리역사넷 - 조선의 군현제 정비와 속현 소멸' },
+
+      // --- 심화 (30제) ---
+      { id: 'arc_111', topicKey: 'jos_a_01', level: 'advanced', era: 'joseon', type: 'choice', question: '조선 태종이 왕권을 강화하기 위해 시행한 정책으로 옳지 않은 것은?', choices: ['① 사병 혁파', '② 6조직계제 실시', '③ 호패법 시행', '④ 집현전 설치'], answer: 3, explanation: '집현전 설치와 학문 장려는 세종 대왕의 업적입니다.' },
+      { id: 'arc_112', topicKey: 'jos_a_02', level: 'advanced', era: 'joseon', type: 'choice', question: '연산군 때 김종직의 조의제문이 빌미가 되어 신진 사림이 큰 화를 입은 사건은?', choices: ['① 무오사화', '② 갑자사화', '③ 기묘사화', '④ 을사사화'], answer: 0, explanation: '1498년 무오사화는 훈구파가 김일손의 사초에 실린 조의제문을 문제 삼아 사림을 탄압한 사건입니다.' },
+      { id: 'arc_113', topicKey: 'jos_a_03', level: 'advanced', era: 'joseon', type: 'short', question: '중종 때 주세붕이 풍기 군수로 부임하여 세운 우리나라 최초의 서원은?', answer: '백운동 서원', aliases: ['백운동서원', '소수서원', '소수 서원'], explanation: '주세붕이 건립한 백운동 서원은 명종 때 이황의 건의로 소수 서원이라는 사액을 받았습니다.' },
+      { id: 'arc_114', topicKey: 'jos_a_04', level: 'advanced', era: 'joseon', type: 'choice', question: '조선 후기 광해군 때 처음 시행되어 공납을 토지 결수에 따라 쌀·베·동전으로 납부하게 한 제도는?', choices: ['① 대동법', '② 균역법', '③ 영정법', '④ 직전법'], answer: 0, explanation: '대동법은 방납의 폐단을 시정하기 위해 경기도에서 처음 실시되어 전국으로 확대되었습니다.' },
+      { id: 'arc_115', topicKey: 'jos_a_05', level: 'advanced', era: 'joseon', type: 'short', question: '정조가 왕권을 강화하고 수원 화성에 설치한 국왕 직속 친위 부대의 이름은?', answer: '장용영', explanation: '정조는 규장각을 육성하고 친위 부대인 장용영을 설치하여 왕권을 뒷받침했습니다.' },
+      { id: 'arc_116', topicKey: 'jos_a_06', level: 'advanced', era: 'joseon', type: 'ox', question: '조선 후기 실학자 정약용은 목민심서, 경세유표, 흠흠신서를 저술하고 거중기를 설계하였다.', answer: 'O', explanation: '정약용은 수원 화성 축성에 거중기를 활용했고, 1표 2서 등 방대한 실학 저서를 남겼습니다.', sourceBasis: '『여유당전서』(목민심서·경세유표·흠흠신서) 및 『화성성역의궤』 거중기 도설' },
+      { id: 'arc_117', topicKey: 'jos_a_07', level: 'advanced', era: 'joseon', type: 'short', question: '청나라를 다녀온 뒤 열하일기를 저술하고 수레와 선박의 이용을 주장한 북학파 실학자는?', answer: '박지원', explanation: '연암 박지원은 열하일기를 통해 청의 선진 문물 수용과 상공업 진흥을 강조했습니다.' },
+      { id: 'arc_118', topicKey: 'jos_a_08', level: 'advanced', era: 'joseon', type: 'short', question: '조선 후기 숙종 때 전국적으로 유통되면서 상품 화폐 경제 발달을 촉진한 동전 이름은?', answer: '상평통보', explanation: '상평통보가 전국 화폐로 유통되면서 조세와 소작료의 금납화 현상이 나타났습니다.' },
+      { id: 'arc_119', topicKey: 'jos_a_09', level: 'advanced', era: 'joseon', type: 'choice', question: '조선 성종 때 훈구 세력을 견제하기 위해 김종직을 비롯한 사림을 주로 등용한 관직은?', choices: ['① 3사(언론 기관)', '② 비변사', '③ 5군영', '④ 규장각'], answer: 0, explanation: '성종은 사림을 사헌부·사간원·홍문관 등 3사에 집중 배치하여 훈구파의 비리를 비판하게 했습니다.' },
+      { id: 'arc_120', topicKey: 'jos_a_10', level: 'advanced', era: 'joseon', type: 'ox', question: '세종 때 정초 등이 우리 풍토에 맞는 농사법을 정리해 편찬한 농서는 농사직설이다.', answer: 'O', explanation: '농사직설은 중국 농서 모방에서 벗어나 실제 우리 농민들의 경험을 바탕으로 편찬된 자주적 농서입니다.', sourceBasis: '『세종실록』 11년 5월 - 정초·변효문 등이 편찬한 『농사직설』 반포 기록' },
+      { id: 'arc_121', topicKey: 'jos_a_11', level: 'advanced', era: 'joseon', type: 'short', question: '1510년 삼포의 왜인들이 통제 강화에 반발하여 일으킨 난을 계기로 설치되어 이후 최고 정치 기구로 변모한 관청은?', answer: '비변사', explanation: '임시 회의 기구였던 비변사는 임진왜란을 거치며 의정부와 6조의 권한을 흡수해 국정을 총괄했습니다.' },
+      { id: 'arc_122', topicKey: 'jos_a_12', level: 'advanced', era: 'joseon', type: 'choice', question: '선조 때 이조전랑 임명 문제를 둘러싸고 사림이 동인과 서인으로 분화한 직접적 계기가 된 인물은?', choices: ['① 김효원과 심의겸', '② 송시열과 윤휴', '③ 조광조와 남곤', '④ 이황과 이이'], answer: 0, explanation: '척신 정치 잔재 청산 문제로 김효원(동인)과 심의겸(서인)이 대립하며 붕당 정치가 시작되었습니다.' },
+      { id: 'arc_123', topicKey: 'jos_a_13', level: 'advanced', era: 'joseon', type: 'ox', question: '성리학의 이기론에서 이이는 주리론적 입장에서 성학십도를 저술하였고, 이황은 주기론적 입장에서 성학집요를 저술하였다.', answer: 'X', explanation: '[X] 이황과 이이의 입장과 저서가 서로 바뀌었습니다. 이황은 주리론적 입장에서 『성학십도』를 저술했고, 이이는 주기론적 입장에서 『동호문답』과 『성학집요』를 저술했습니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 16세기 성리학의 심화와 이황·이이의 이기론 비교' },
+      { id: 'arc_124', topicKey: 'jos_a_14', level: 'advanced', era: 'joseon', type: 'short', question: '임진왜란 중 수도 한양 방어를 위해 조총수·살수·포수의 삼수병으로 편성하여 창설한 중앙 군영은?', answer: '훈련도감', explanation: '훈련도감은 급료를 받는 직업 군인(상비군) 체제로 운영되었으며, 이후 5군영 체제의 모태가 되었습니다.' },
+      { id: 'arc_125', topicKey: 'jos_a_15', level: 'advanced', era: 'joseon', type: 'choice', question: '조선 후기 숙종 때 서인과 남인이 번갈아 집권하면서 상대 붕당을 철저히 배제했던 정치 형태는?', choices: ['① 환국', '② 사화', '③ 예송', '④ 세도 정치'], answer: 0, explanation: '경신환국·기사환국·갑술환국을 거치며 일당 전제화 현상이 나타나고 왕권이 오히려 강화되는 계기가 되었습니다.' },
+      { id: 'arc_126', topicKey: 'jos_a_16', level: 'advanced', era: 'joseon', type: 'short', question: '효종과 효종비 사망 시 자의 대비의 상복 착용 기간을 둘러싸고 서인과 남인이 벌인 두 차례의 논쟁은?', answer: '예송', aliases: ['예송 논쟁', '예송논쟁'], explanation: '기해예송(1659)과 갑인예송(1674)은 왕실의 예법과 왕권 위상에 대한 서인과 남인의 해석 차이에서 비롯되었습니다.' },
+      { id: 'arc_127', topicKey: 'jos_a_17', level: 'advanced', era: 'joseon', type: 'ox', question: '성호사설을 저술한 이익은 생계 유지에 필요한 최소한의 토지인 영업전의 매매를 금지하자는 한전론을 주장하였다.', answer: 'O', explanation: '이익은 농민의 토지 상실을 막기 위해 매매 불가 토지인 영업전을 설정하자고 제안했습니다.', sourceBasis: '이익 『성호사설』 인사문 전제조 - 영업전 설정을 통한 한전론 주장' },
+      { id: 'arc_128', topicKey: 'jos_a_18', level: 'advanced', era: 'joseon', type: 'choice', question: '의산문답을 저술하여 지전설과 무한 우주론을 주장하고 중국 중심의 성리학적 세계관을 비판한 북학파 실학자는?', choices: ['① 홍대용', '② 유형원', '③ 정약용', '④ 안정복'], answer: 0, explanation: '담헌 홍대용은 지구가 하루에 한 바퀴 돈다는 지전설을 주장하며 화이관을 극복하려 했습니다.' },
+      { id: 'arc_129', topicKey: 'jos_a_19', level: 'advanced', era: 'joseon', type: 'short', question: '정약용이 한 마을의 토지를 공동으로 소유하고 공동 경작하여 노동량에 따라 수확을 분배하자고 주장한 토지 개혁론은?', answer: '여전론', explanation: '정약용은 초기에는 여전론을 주장했고, 이후 정전제를 보완한 토지 개혁론을 제시했습니다.' },
+      { id: 'arc_130', topicKey: 'jos_a_20', level: 'advanced', era: 'joseon', type: 'ox', question: '안정복은 발해고에서 통일 신라와 발해를 남북국으로 인식하여 발해사를 우리 역사의 체계 속에 포함시켰다.', answer: 'X', explanation: '[X] 『발해고』를 저술하여 남북국 시대를 체계화한 실학자는 안정복이 아니라 유득공입니다. 안정복은 고조선부터 고려까지의 역사를 정리한 『동사강목』을 저술했습니다.', sourceBasis: '유득공 『발해고』 서문 및 안정복 『동사강목』 - 조선 후기 실학자의 역사서 비교' },
+      { id: 'arc_131', topicKey: 'jos_a_21', level: 'advanced', era: 'joseon', type: 'choice', question: '조선 후기 대외 무역에서 의주를 거점으로 청나라와 이루어진 사무역은 무엇이라 불렸는가?', choices: ['① 만상', '② 송상', '③ 내상', '④ 경강상인'], answer: 0, explanation: '의주의 만상은 대중국 무역, 개성의 송상은 인삼 재배와 전국 유통, 동래의 내상은 대일본 무역을 주도했습니다.' },
+      { id: 'arc_132', topicKey: 'jos_a_22', level: 'advanced', era: 'joseon', type: 'short', question: '조선 후기 대동법 실시 이후 관청에서 필요한 물품을 조달하며 성장한 어용 상인은?', answer: '공인', explanation: '공인은 대동미·포·전을 미리 지급받아 수공업자에게 물품을 주문함으로써 상품 화폐 경제를 촉진했습니다.' },
+      { id: 'arc_133', topicKey: 'jos_a_23', level: 'advanced', era: 'joseon', type: 'ox', question: '조선 후기 수공업과 광업에서는 상인 물주가 자금을 대고 장인을 고용해 생산하는 선대제 수공업과 덕대가 광산을 경영하는 형태가 발달하였다.', answer: 'O', explanation: '17세기 후반 이후 관영 수공업이 쇠퇴하고 민영 수공업과 잠채(사적인 광산 개발)가 활발해졌습니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 조선 후기 선대제 수공업과 덕대 중심의 광산 경영' },
+      { id: 'arc_134', topicKey: 'jos_a_24', level: 'advanced', era: 'joseon', type: 'choice', question: '1712년 숙종 때 청나라 관리 목극등과 조선 대표 박권이 국경을 확정하고 세운 비석은?', choices: ['① 백두산정계비', '② 척화비', '③ 중원 고구려비', '④ 단양 신라 적성비'], answer: 0, explanation: '백두산정계비에는 서쪽은 압록강, 동쪽은 토문강을 경계로 한다고 새겨져 훗날 간도 귀속 문제의 쟁점이 되었습니다.' },
+      { id: 'arc_135', topicKey: 'jos_a_25', level: 'advanced', era: 'joseon', type: 'short', question: '순조 즉위 후 안동 김씨, 풍양 조씨 등 소수 외척 가문이 비변사를 장악하고 권력을 독점한 정치 형태는?', answer: '세도 정치', aliases: ['세도정치'], explanation: '세도 정치기에는 매관매직과 삼정의 문란이 극심해져 홍경래의 난과 임술 농민 봉기가 일어났습니다.' },
+      { id: 'arc_136', topicKey: 'jos_a_26', level: 'advanced', era: 'joseon', type: 'ox', question: '조선 후기 중인층은 역관·의관·서리 등 기술직과 행정 실무직에 종사하며 시사를 조직해 문학 활동을 벌이고 신분 상승 운동을 전개하였다.', answer: 'O', explanation: '중인들은 위항 문학을 발전시키고 철종 때 대규모 소청 운동을 벌였으나 당장 성공하지는 못했습니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 조선 후기 중인층의 위항 문학과 대규모 소청 운동' },
+      { id: 'arc_137', topicKey: 'jos_a_27', level: 'advanced', era: 'joseon', type: 'choice', question: '실학자 이중환이 전국 각지의 자연환경과 풍속, 산업을 인문 지리적으로 서술한 저서는?', choices: ['① 택리지', '② 동국여지승람', '③ 대동여지도', '④ 해동제국기'], answer: 0, explanation: '이중환은 택리지에서 사람이 살기 좋은 곳(가거지)의 조건으로 지리·생리·인심·산수를 들었습니다.' },
+      { id: 'arc_138', topicKey: 'jos_a_28', level: 'advanced', era: 'joseon', type: 'short', question: '조선 후기 서양의 과학과 천주교가 소개되면서 실학자들 사이에서 학문적 연구로 시작되어 신앙으로 발전한 서양 학문은?', answer: '서학', explanation: '이승훈이 베이징에서 세례를 받고 귀국한 뒤 남인 계열 학자들과 중인·부녀자층으로 천주교가 확산되었습니다.' },
+      { id: 'arc_139', topicKey: 'jos_a_29', level: 'advanced', era: 'joseon', type: 'ox', question: '화엄사 각황전, 법주사 팔상전, 금산사 미륵전은 기둥 위에만 공포를 올린 고려 전기의 소규모 주심포 양식 목조 건축물이다.', answer: 'X', explanation: '[X] 화엄사 각황전, 법주사 팔상전, 금산사 미륵전은 조선 후기 양반과 부농층의 지원을 받아 건립된 웅장한 규모의 다층 불전 건축물입니다.', sourceBasis: '국가유산청(문화재청) 국가유산포털 - 조선 후기 사찰 건축(각황전·팔상전·미륵전) 해설' },
+      { id: 'arc_140', topicKey: 'jos_a_30', level: 'advanced', era: 'joseon', type: 'choice', question: '김정희가 유배 생활 중 추사체를 완성하고 제자 이상적의 변함없는 의리를 칭찬하며 그려 준 문인화는?', choices: ['① 세한도', '② 몽유도원도', '③ 고사관수도', '④ 인왕제색도'], answer: 0, explanation: '추사 김정희는 금석학을 연구하여 금석과안록을 저술하고 독창적인 서체인 추사체와 세한도를 남겼습니다.' },
+
+      // ==================== 4. 근현대사 (60제) ====================
+      // --- 기본 (30제) ---
+      { id: 'arc_141', topicKey: 'mod_b_01', level: 'basic', era: 'modern', type: 'choice', question: '흥선 대원군이 왕실의 권위를 높이기 위해 중건한 궁궐은?', choices: ['① 경복궁', '② 창덕궁', '③ 덕수궁', '④ 경희궁'], answer: 0, explanation: '흥선 대원군은 임진왜란 때 불탄 경복궁을 중건하기 위해 원납전을 징수하고 당백전을 발행했습니다.' },
+      { id: 'arc_142', topicKey: 'mod_b_02', level: 'basic', era: 'modern', type: 'short', question: '1876년 조선이 일본과 체결한 최초의 근대적 조약이자 불평등 조약은?', answer: '강화도 조약', aliases: ['강화도조약', '조일수호조규'], explanation: '강화도 조약은 영사 재판권과 해안 측량권을 허용한 불평등 조약입니다.' },
+      { id: 'arc_143', topicKey: 'mod_b_03', level: 'basic', era: 'modern', type: 'ox', question: '동학 농민 운동 당시 농민군은 전주 화약 체결 후 전라도 일대에 집강소를 설치해 폐정 개혁을 추진하였다.', answer: 'O', explanation: '전주 화약 이후 농민군은 집강소를 통해 폐정 개혁안 12개조를 실천했습니다.', sourceBasis: '『동학난기록』 및 국사편찬위원회 우리역사넷 - 전주 화약과 집강소의 폐정 개혁' },
+      { id: 'arc_144', topicKey: 'mod_b_04', level: 'basic', era: 'modern', type: 'short', question: '1905년 일제가 대한 제국의 외교권을 박탈하고 통감부를 설치하기 위해 강제로 체결한 조약은?', answer: '을사늑약', aliases: ['을사조약', '제2차 한일 협약'], explanation: '을사늑약으로 대한 제국은 외교권을 빼앗겼고, 고종은 이의 부당함을 알리기 위해 헤이그 특사를 파견했습니다.' },
+      { id: 'arc_145', topicKey: 'mod_b_05', level: 'basic', era: 'modern', type: 'ox', question: '1907년 대구에서 시작된 국채 보상 운동은 일제의 탄압으로 실패했으나, 대한매일신보 등 언론 기관의 지원을 받아 전국으로 확산되었다.', answer: 'O', explanation: '서상돈·김광제 등이 시작한 국채 보상 운동은 금연과 모금을 통해 일본에 진 빚 1,300만 원을 갚으려 한 경제적 구국 운동입니다.', sourceBasis: '『대한매일신보』 1907년 국채보상취지서 및 유네스코 세계기록유산 국채보상운동 기록물' },
+      { id: 'arc_146', topicKey: 'mod_b_06', level: 'basic', era: 'modern', type: 'short', question: '1919년 3·1 운동의 영향으로 중국 상하이에서 수립된 대한민국 최초의 민주 공화제 정부는?', answer: '대한민국 임시 정부', aliases: ['대한민국임시정부', '임시정부'], explanation: '1919년 4월 상하이에서 대한민국 임시 정부가 수립되었습니다.' },
+      { id: 'arc_147', topicKey: 'mod_b_07', level: 'basic', era: 'modern', type: 'choice', question: '1932년 상하이 훙커우 공원에서 일본군 수뇌부에게 폭탄을 투척한 한인 애국단 소속 독립운동가는?', choices: ['① 윤봉길', '② 이봉창', '③ 안중근', '④ 나석주'], answer: 0, explanation: '윤봉길 의사의 의거는 침체되었던 대한민국 임시 정부에 활력을 불어넣고 중국 국민당 정부의 지원을 이끌어냈습니다.' },
+      { id: 'arc_148', topicKey: 'mod_b_08', level: 'basic', era: 'modern', type: 'ox', question: '1960년 3·15 부정 선거에 항거하여 일어난 4·19 혁명으로 이승만 대통령이 하야하였다.', answer: 'O', explanation: '4·19 혁명 이후 내각 책임제와 양원제 국회를 골자로 하는 개헌이 이루어졌습니다.', sourceBasis: '대한민국역사박물관 현대사 아카이브 - 1960년 4·19 혁명과 이승만 대통령 하야 성명' },
+      { id: 'arc_149', topicKey: 'mod_b_09', level: 'basic', era: 'modern', type: 'choice', question: '1987년 대통령 직선제 개헌을 이끌어낸 민주화 운동은?', choices: ['① 6월 민주 항쟁', '② 4·19 혁명', '③ 5·18 민주화 운동', '④ 부마 민주 항쟁'], answer: 0, explanation: '박종철 고문치사 사건과 4·13 호헌 조치에 맞서 일어난 6월 민주 항쟁으로 직선제 개헌이 이루어졌습니다.' },
+      { id: 'arc_150', topicKey: 'mod_b_10', level: 'basic', era: 'modern', type: 'short', question: '1909년 중국 하얼빈역에서 침략의 원흉 이토 히로부미를 처단한 독립운동가는?', answer: '안중근', explanation: '안중근 의사는 하얼빈에서 이토 히로부미를 사살하고 뤼순 감옥에서 동양 평화론을 집필했습니다.' },
+      { id: 'arc_151', topicKey: 'mod_b_11', level: 'basic', era: 'modern', type: 'ox', question: '흥선 대원군은 양반 유생들의 반발을 우려하여 전국의 서원을 한 곳도 철폐하지 않고 모두 보존하였다.', answer: 'X', explanation: '[X] 흥선 대원군은 백성 수탈과 붕당의 온상이 된 서원을 정리하여 전국에 47개소만 남기고 대폭 철폐했습니다.', sourceBasis: '『고종실록』 8년(1871) 3월 - 전국 47개 사액 서원 외 전면 철폐 명령 기록' },
+      { id: 'arc_152', topicKey: 'mod_b_12', level: 'basic', era: 'modern', type: 'choice', question: '1896년 서재필 등이 창간한 우리나라 최초의 민간 신문으로 한글판과 영문판이 함께 발행된 신문은?', choices: ['① 독립신문', '② 한성순보', '③ 황성신문', '④ 제국신문'], answer: 0, explanation: '독립신문은 정부의 지원을 받아 창간되어 국민 계몽과 자주 민권 의식 고취에 앞장섰습니다.' },
+      { id: 'arc_153', topicKey: 'mod_b_13', level: 'basic', era: 'modern', type: 'short', question: '1897년 고종이 환구단에서 황제 즉위식을 거행하고 선포한 새로운 국호는?', answer: '대한 제국', aliases: ['대한제국'], explanation: '고종은 연호를 광무로 고치고 자주독립 국가임을 선포하며 대한 제국을 수립했습니다.' },
+      { id: 'arc_154', topicKey: 'mod_b_14', level: 'basic', era: 'modern', type: 'ox', question: '1910년대 일제는 보통 경찰 제도를 도입하고 동아일보·조선일보 등 한글 신문 발행을 허용하는 문화 통치를 실시하였다.', answer: 'X', explanation: '[X] 보통 경찰제와 한글 신문 발행 일부 허용은 3·1 운동 이후인 1920년대 문화 통치기의 모습이며, 1910년대에는 헌병 경찰 제도와 조선 태형령을 앞세운 무단 통치가 실시되었습니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 1910년대 무단 통치와 1920년대 문화 통치의 비교' },
+      { id: 'arc_155', topicKey: 'mod_b_15', level: 'basic', era: 'modern', type: 'choice', question: '1919년 3·1 운동 당시 탑골 공원에서 낭독되고 천안 아우내 장터 만세 시위를 이끈 독립운동가는?', choices: ['① 유관순', '② 남자현', '③ 권기옥', '④ 박차정'], answer: 0, explanation: '유관순 열사는 고향 천안 아우내 장터에서 만세 시위를 주도하다 체포되어 서대문 형무소에서 순국했습니다.' },
+      { id: 'arc_156', topicKey: 'mod_b_16', level: 'basic', era: 'modern', type: 'short', question: '1920년대 방정환 등이 주축이 되어 어린이 인권 존중을 외치며 제정한 기념일은?', answer: '어린이날', explanation: '천도교 소년회는 어린이날을 제정하고 잡지 어린이를 창간하여 소년 운동을 이끌었습니다.' },
+      { id: 'arc_157', topicKey: 'mod_b_17', level: 'basic', era: 'modern', type: 'ox', question: '1930년대 후반 일제는 민족 말살 통치를 실시하여 황국 신민 서사 암송, 신사 참배, 창씨개명을 강요하였다.', answer: 'O', explanation: '중일 전쟁과 태평양 전쟁을 일으킨 일제는 한국인을 침략 전쟁에 동원하기 위해 민족 정체성을 말살하려 했습니다.', sourceBasis: '국사편찬위원회 한국사데이터베이스 - 1937년 황국 신민 서사 제정 및 창씨개명 강요 법령' },
+      { id: 'arc_158', topicKey: 'mod_b_18', level: 'basic', era: 'modern', type: 'choice', question: '1945년 8월 15일 광복 직후 여운형과 안재홍 등이 치안 유지와 건국 준비를 위해 조직한 단체는?', choices: ['① 조선 건국 준비 위원회', '② 신간회', '③ 독립협회', '④ 대한민국 임시 정부'], answer: 0, explanation: '조선 건국 동맹을 모태로 결성된 조선 건국 준비 위원회는 전국에 지부를 두고 치안을 유지했습니다.' },
+      { id: 'arc_159', topicKey: 'mod_b_19', level: 'basic', era: 'modern', type: 'short', question: '1948년 5월 10일 치러진 우리나라 최초의 민주적 총선거를 통해 구성된 국회는?', answer: '제헌 국회', aliases: ['제헌국회'], explanation: '5·10 총선거로 구성된 제헌 국회는 국호를 대한민국으로 정하고 7월 17일 제헌 헌법을 공포했습니다.' },
+      { id: 'arc_160', topicKey: 'mod_b_20', level: 'basic', era: 'modern', type: 'ox', question: '1950년 6월 25일 북한의 남침으로 시작된 6·25 전쟁은 1953년 7월 한반도 전역의 완전한 통일을 이루며 종결되었다.', answer: 'X', explanation: '[X] 6·25 전쟁은 1953년 7월 27일 정전 협정 체결로 휴전 상태에 들어갔으며, 군사 분계선이 설정되어 남북 분단이 고착화되었습니다.', sourceBasis: '대한민국역사박물관 현대사 아카이브 - 1953년 7월 27일 한국 군사 정전에 관한 협정 원문' },
+      { id: 'arc_161', topicKey: 'mod_b_21', level: 'basic', era: 'modern', type: 'choice', question: '1970년 서울 평화 시장의 열악한 노동 환경 개선을 외치며 “근로 기준법을 준수하라”고 분신한 노동 운동가는?', choices: ['① 전태일', '② 김주열', '③ 박종철', '④ 이한열'], answer: 0, explanation: '전태일 열사의 희생은 한국 노동 운동과 민주화 운동이 연대하는 중요한 계기가 되었습니다.' },
+      { id: 'arc_162', topicKey: 'mod_b_22', level: 'basic', era: 'modern', type: 'short', question: '1970년대에 추진된 경부 고속 국도 개통과 수출 100억 달러 달성 등으로 불린 대한민국의 급속한 경제 성장을 일컫는 말은?', answer: '한강의 기적', aliases: ['한강의기적'], explanation: '1960~70년대 경제 개발 5개년 계획을 통해 대한민국은 경공업에서 중화학 공업 중심으로 급성장했습니다.' },
+      { id: 'arc_163', topicKey: 'mod_b_23', level: 'basic', era: 'modern', type: 'ox', question: '1988년 서울 올림픽은 냉전 체제를 넘어 동서 진영 국가들이 대거 참가한 화합의 대회로 치러졌다.', answer: 'O', explanation: '88 서울 올림픽 개최는 대한민국의 국제적 위상을 높이고 북방 외교 추진의 발판이 되었습니다.', sourceBasis: '대한민국역사박물관 현대사 아카이브 - 1988년 제24회 서울 올림픽 대회 기록' },
+      { id: 'arc_164', topicKey: 'mod_b_24', level: 'basic', era: 'modern', type: 'choice', question: '1991년 남북한이 동시에 가입한 국제 기구는?', choices: ['① 유엔(UN)', '② 아세안(ASEAN)', '③ 유럽 연합(EU)', '④ 북대서양 조약 기구(NATO)'], answer: 0, explanation: '1991년 9월 남북한이 유엔에 동시 가입하고, 같은 해 12월 남북 기본 합의서를 채택했습니다.' },
+      { id: 'arc_165', topicKey: 'mod_b_25', level: 'basic', era: 'modern', type: 'short', question: '1997년 외환 위기(IMF 관리 체제)를 극복하기 위해 국민들이 자발적으로 참여한 운동은?', answer: '금 모으기 운동', aliases: ['금모으기 운동', '금모으기운동'], explanation: '국민들의 자발적인 금 모으기 운동과 구조 조정을 통해 대한민국은 예정보다 일찍 IMF 차관을 상환했습니다.' },
+      { id: 'arc_166', topicKey: 'mod_b_26', level: 'basic', era: 'modern', type: 'ox', question: '1883년 함경도 덕원 주민들과 개화파 관료들이 힘을 합쳐 설립한 우리나라 최초의 근대적 학교는 원산 학사이다.', answer: 'O', explanation: '원산 학사는 근대 학문과 무예를 함께 가르치며 근대 교육의 문을 열었습니다.', sourceBasis: '국사편찬위원회 우리역사넷 - 1883년 원산 학사 설립과 근대 교육의 시작' },
+      { id: 'arc_167', topicKey: 'mod_b_27', level: 'basic', era: 'modern', type: 'choice', question: '1904년 일본 황무지 개척권 요구를 저지하는 데 성공한 애국 계몽 단체는?', choices: ['① 보안회', '② 신민회', '③ 의열단', '④ 한국독립당'], answer: 0, explanation: '보안회는 반대 상소와 집회를 열어 일제의 황무지 개척권 요구를 철회시켰습니다.' },
+      { id: 'arc_168', topicKey: 'mod_b_28', level: 'basic', era: 'modern', type: 'short', question: '1923년 진주에서 백정들에 대한 사회적 차별을 철폐하기 위해 조직된 형평 운동 단체는?', answer: '조선 형평사', aliases: ['조선형평사', '형평사'], explanation: '조선 형평사는 저울처럼 평등한 사회를 만들자는 취지로 창립되어 전국적인 인권 운동을 펼쳤습니다.' },
+      { id: 'arc_169', topicKey: 'mod_b_29', level: 'basic', era: 'modern', type: 'ox', question: '조선어 학회 학자들은 한글 맞춤법 통일안과 표준어를 제정하였으나, 일제의 탄압으로 우리말 큰사전 원고는 모두 소실되어 끝내 출간되지 못하였다.', answer: 'X', explanation: '[X] 조선어 학회 사건으로 일제의 탄압을 받았으나, 해방 후 서울역 창고에서 원고가 극적으로 발견되어 1957년 『큰사전』이 완간되었습니다.', sourceBasis: '한글학회 역사관 및 유네스코 세계기록유산 등재 추진 자료 - 조선어 학회 큰사전 편찬 원고' },
+      { id: 'arc_170', topicKey: 'mod_b_30', level: 'basic', era: 'modern', type: 'choice', question: '일제 강점기 식민지 근대화론과 정체성론을 비판하고 한국사의 자주적 발전 과정을 밝힌 민족주의 역사학자는?', choices: ['① 신채호와 박은식', '② 이병도와 손진태', '③ 백남운', '④ 김부식'], answer: 0, explanation: '박은식은 한국통사·한국독립운동지혈사를, 신채호는 조선상고사를 저술하며 민족정신(혼·낭가 사상)을 강조했습니다.' },
+
+      // --- 심화 (30제) ---
+      { id: 'arc_171', topicKey: 'mod_a_01', level: 'advanced', era: 'modern', type: 'short', question: '1866년 병인박해를 구실로 강화도를 침략한 프랑스군을 양헌수 부대가 물리친 전투 장소는?', answer: '정족산성', explanation: '병인양요 당시 한성근 부대는 문수산성에서, 양헌수 부대는 정족산성에서 프랑스군을 격퇴했습니다.' },
+      { id: 'arc_172', topicKey: 'mod_a_02', level: 'advanced', era: 'modern', type: 'ox', question: '1882년 구식 군인에 대한 차별 대우로 일어난 임오군란의 결과 청나라의 내정 간섭이 심화되었다.', answer: 'O', explanation: '임오군란을 진압한 청은 조청 상민 수륙 무역 장정을 체결하고 고문을 파견하여 내정 간섭을 강화했습니다.', sourceBasis: '『고종실록』 19년(1882) 7월~8월 및 조청 상민 수륙 무역 장정 조문' },
+      { id: 'arc_173', topicKey: 'mod_a_03', level: 'advanced', era: 'modern', type: 'choice', question: '1894년 제1차 갑오개혁을 주도한 초정부적 개혁 기구로 신분제 폐지와 과거제 폐지를 단행한 곳은?', choices: ['① 군국기무처', '② 통리기무아문', '③ 교정도감', '④ 집강소'], answer: 0, explanation: '1차 갑오개혁 당시 설치된 군국기무처는 봉건적 신분제와 과거제를 폐지하고 은본위 화폐 제도를 채택했습니다.' },
+      { id: 'arc_174', topicKey: 'mod_a_04', level: 'advanced', era: 'modern', type: 'choice', question: '1898년 독립협회가 주최한 관민 공동회에서 결의하여 고종의 재가를 받은 개혁안은?', choices: ['① 헌의 6조', '② 홍범 14조', '③ 정강 14개조', '④ 폐정 개혁안 12개조'], answer: 0, explanation: '관민 공동회에서 채택된 헌의 6조는 중추원 관제 개편(의회 설립 추진) 등을 담고 있습니다.' },
+      { id: 'arc_175', topicKey: 'mod_a_05', level: 'advanced', era: 'modern', type: 'choice', question: '1920년 김좌진이 이끄는 북로군정서군 등이 일본군을 대파한 독립 전쟁은?', choices: ['① 청산리 대첩', '② 봉오동 전투', '③ 쌍성보 전투', '④ 대전자령 전투'], answer: 0, explanation: '1920년 10월 김좌진의 북로군정서와 홍범도의 대한독립군 연합 부대는 청산리에서 일본군을 격파했습니다.' },
+      { id: 'arc_176', topicKey: 'mod_a_06', level: 'advanced', era: 'modern', type: 'short', question: '1927년 비타협적 민족주의 세력과 사회주의 세력이 민족 유일당 운동의 일환으로 창립한 항일 단체는?', answer: '신간회', explanation: '정우회 선언을 계기로 창립된 신간회는 광주 학생 항일 운동에 진상 조사단을 파견하는 등 항일 운동을 이끌었습니다.' },
+      { id: 'arc_177', topicKey: 'mod_a_07', level: 'advanced', era: 'modern', type: 'short', question: '1980년 5월 신군부 세력의 비상계엄 확대에 맞서 광주 시민들이 민주주의 수호를 위해 전개한 항쟁은?', answer: '5·18 민주화 운동', aliases: ['5.18 민주화 운동', '518 민주화 운동', '광주 민주화 운동'], explanation: '5·18 민주화 운동 기록물은 유네스코 세계 기록 유산으로 등재되어 있습니다.' },
+      { id: 'arc_178', topicKey: 'mod_a_08', level: 'advanced', era: 'modern', type: 'choice', question: '1880년 제2차 수신사 김홍집이 일본에서 들여와 유포하면서 영남 만인소 등 위정척사 운동의 반발을 불러온 책자는?', choices: ['① 조선책략', '② 서유견문', '③ 해국도지', '④ 이언'], answer: 0, explanation: '청나라 외교관 황준헌이 쓴 조선책략은 러시아를 막기 위해 친중국·결일본·연미국을 주장했습니다.' },
+      { id: 'arc_179', topicKey: 'mod_a_09', level: 'advanced', era: 'modern', type: 'short', question: '1882년 조선이 서양 국가와 맺은 최초의 근대적 조약으로 거중 조정과 최혜국 대우 조항이 포함된 조약은?', answer: '조미 수호 통상 조약', aliases: ['조미수호통상조약'], explanation: '청의 알선으로 체결된 조미 수호 통상 조약은 관세 조항이 포함되었으나 최혜국 대우와 영사 재판권이 규정되었습니다.' },
+      { id: 'arc_180', topicKey: 'mod_a_10', level: 'advanced', era: 'modern', type: 'ox', question: '1885년 러시아가 영국군의 남하를 막는다는 구실로 우리나라의 거문도를 2년간 불법 점령하였다.', answer: 'X', explanation: '[X] 1885년 거문도를 불법 점령한 나라는 러시아가 아니라 영국입니다. 영국은 러시아의 남하를 견제한다는 구실로 거문도를 점령했습니다.', sourceBasis: '『고종실록』 22년(1885) 3월~24년(1887) 2월 - 영국 해군의 거문도 불법 점령 사건 기록' },
+      { id: 'arc_181', topicKey: 'mod_a_11', level: 'advanced', era: 'modern', type: 'choice', question: '1889년 함경도 관찰사 조병식이 흉년을 이유로 곡물 유출을 금지하였으나 일본의 배상 요구로 실패한 사건은?', choices: ['① 방곡령 사건', '② 만보산 사건', '③ 자유시 참변', '④ 간도 참변'], answer: 0, explanation: '조일 통상 장정의 1개월 전 사전 통고 규정을 문제 삼은 일본의 압력으로 방곡령은 철회되고 배상금을 지불했습니다.' },
+      { id: 'arc_182', topicKey: 'mod_a_12', level: 'advanced', era: 'modern', type: 'short', question: '1894년 11월 일본군의 경복궁 점령에 맞서 재봉기한 동학 농민군이 우금치 전투에서 패배한 공주 지역 전투는?', answer: '우금치 전투', aliases: ['우금치전투'], explanation: '남접의 전봉준과 북접의 손병희가 연합한 동학 농민군은 우세한 화력을 앞세운 일본군과 관군에 우금치에서 패배했습니다.' },
+      { id: 'arc_183', topicKey: 'mod_a_13', level: 'advanced', era: 'modern', type: 'ox', question: '1895년 제2차 갑오개혁 당시 고종은 종묘에 나아가 국정 개혁의 기본 강령인 홍범 14조를 반포하였다.', answer: 'O', explanation: '2차 갑오개혁 때는 홍범 14조 반포와 함께 교육입국 조서 발표, 재판소 설치 등 사법권 독립이 추진되었습니다.', sourceBasis: '『고종실록』 31년(1894년 음력 12월 12일) - 홍범 14조 반포 전문' },
+      { id: 'arc_184', topicKey: 'mod_a_14', level: 'advanced', era: 'modern', type: 'choice', question: '1900년 10월 25일 대한 제국 정부가 울릉도를 울도군으로 승격하고 독도를 관할 구역으로 명시하여 반포한 법령은?', choices: ['① 대한 제국 칙령 제41호', '② 교육입국 조서', '③ 헌의 6조', '④ 기유각서'], answer: 0, explanation: '대한 제국 칙령 제41호는 독도가 우리의 고유 영토임을 근대 법령으로 명확히 공포한 자료입니다.' },
+      { id: 'arc_185', topicKey: 'mod_a_15', level: 'advanced', era: 'modern', type: 'short', question: '1907년 정미 7조약 체결과 대한 제국 군대 해산 이후 전국 의병장들이 연합해 결성한 서울 진공 작전 부대는?', answer: '13도 창의군', aliases: ['십삼도창의군'], explanation: '이인영을 총대장, 허위를 군사장으로 한 13도 창의군은 서울 진공 작전을 전개했으나 일본군의 공격으로 후퇴했습니다.' },
+      { id: 'arc_186', topicKey: 'mod_a_16', level: 'advanced', era: 'modern', type: 'ox', question: '1909년 대한 제국 정부는 청나라와 간도 협약을 직접 체결하여 안봉선 철도 부설권을 얻는 대가로 간도를 청에 할양하였다.', answer: 'X', explanation: '[X] 1909년 간도 협약은 을사늑약으로 외교권을 빼앗긴 대한 제국이 아니라 일제(일본)가 청나라와 불법 체결한 조약이므로 원천 무효입니다.', sourceBasis: '외교부 독도·간도 사료집 및 국사편찬위원회 우리역사넷 - 1909년 청·일 간도 협약의 불법성' },
+      { id: 'arc_187', topicKey: 'mod_a_17', level: 'advanced', era: 'modern', type: 'choice', question: '1910년대 일제가 토지 소유권 확립을 명분으로 시행하여 미신고 토지와 황실·공유지를 약탈한 사업은?', choices: ['① 토지 조사 사업', '② 산미 증식 계획', '③ 농촌 진흥 운동', '④ 남면북양 정책'], answer: 0, explanation: '기한부 신고제로 진행된 토지 조사 사업으로 총독부의 지세 수입이 늘고 수많은 농민이 소작농으로 전락했습니다.' },
+      { id: 'arc_188', topicKey: 'mod_a_18', level: 'advanced', era: 'modern', type: 'short', question: '대한민국 임시 정부가 국내와의 비밀 연락과 군자금 모금을 위해 설치한 비밀 행정 조직은?', answer: '연통제', explanation: '임시 정부는 연통제와 교통국(이륭양행 등)을 통해 국내외 소식을 전달하고 독립 자금을 모금했습니다.' },
+      { id: 'arc_189', topicKey: 'mod_a_19', level: 'advanced', era: 'modern', type: 'choice', question: '1923년 대한민국 임시 정부의 진로를 둘러싸고 창조파와 개조파가 대립하다 결렬된 회의는?', choices: ['① 국민 대표 회의', '② 관민 공동회', '③ 남북 협상', '④ 모스크바 3국 외상 회의'], answer: 0, explanation: '국민 대표 회의 결렬 이후 임시 정부가 침체되자 김구는 한인 애국단을 조직하여 돌파구를 마련했습니다.' },
+      { id: 'arc_190', topicKey: 'mod_a_20', level: 'advanced', era: 'modern', type: 'ox', question: '1920년대 후반 만주에 난립하던 독립군 단체들은 참의부·정의부·신민부의 3부로 통합된 뒤 국민부와 혁신의회로 재편되었다.', answer: 'O', explanation: '3부는 민정과 군정을 겸비한 자치 정부 성격을 띠며 만주 한인 사회를 이끌었습니다.', sourceBasis: '국사편찬위원회 한국독립운동사 - 만주 3부(참의부·정의부·신민부) 성립 및 통합 과정' },
+      { id: 'arc_191', topicKey: 'mod_a_21', level: 'advanced', era: 'modern', type: 'short', question: '1930년대 초 만주 사변 이후 양세봉이 이끄는 조선혁명군이 중국 의용군과 연합해 일본군을 격파한 대표적 전투는?', answer: '영릉가 전투', aliases: ['영릉가전투', '흥경성 전투'], explanation: '남만주의 조선혁명군은 영릉가·흥경성 전투에서, 북만주의 한국독립군(지청천)은 쌍성보·대전자령 전투에서 승리했습니다.' },
+      { id: 'arc_192', topicKey: 'mod_a_22', level: 'advanced', era: 'modern', type: 'choice', question: '1938년 중국 관내에서 김원봉 등이 결성한 최초의 한인 무장 부대로 이후 일부가 한국광복군에 합류한 부대는?', choices: ['① 조선의용대', '② 북로군정서', '③ 대한독립군단', '④ 의병 연합 부대'], answer: 0, explanation: '중국 국민당의 지원을 받아 창설된 조선의용대는 화북 지대와 대한민국 임시 정부의 한국광복군으로 나뉘어 항전했습니다.' },
+      { id: 'arc_193', topicKey: 'mod_a_23', level: 'advanced', era: 'modern', type: 'short', question: '1941년 대한민국 임시 정부가 조소앙의 삼균주의를 바탕으로 발표한 건국 기본 강령은?', answer: '대한민국 건국 강령', aliases: ['건국강령', '대한민국건국강령'], explanation: '정치·경제·교육의 균등을 내세운 삼균주의는 해방 후 제헌 헌법에도 영향을 미쳤습니다.' },
+      { id: 'arc_194', topicKey: 'mod_a_24', level: 'advanced', era: 'modern', type: 'ox', question: '1945년 12월 모스크바 3국 외상 회의에서는 한반도 임시 민주주의 정부 수립과 미·소 공동 위원회 설치, 최고 5년 기한의 신탁 통치 논의가 결정되었다.', answer: 'O', explanation: '모스크바 3국 외상 회의 결정이 국내에 잘못 알려지면서 우익의 반탁 운동과 좌익의 총체적 지지 운동으로 극심한 대립이 벌어졌습니다.', sourceBasis: '국사편찬위원회 한국사데이터베이스 - 1945년 12월 모스크바 3상 회의 한반도 관련 결정서 전문' },
+      { id: 'arc_195', topicKey: 'mod_a_25', level: 'advanced', era: 'modern', type: 'choice', question: '1948년 남한만의 단독 선거를 막고 통일 정부를 수립하기 위해 김구와 김규식이 평양을 방문하여 개최한 회담은?', choices: ['① 남북 협상', '② 7·4 남북 공동 성명', '③ 좌우 합작 위원회', '④ 6·15 남북 정상 회담'], answer: 0, explanation: '김구와 김규식은 평양에서 김일성 등과 회담을 가졌으나 단독 선거를 막지는 못했습니다.' },
+      { id: 'arc_196', topicKey: 'mod_a_26', level: 'advanced', era: 'modern', type: 'short', question: '1948년 제헌 국회가 친일 반민족 행위자를 처벌하기 위해 제정한 법에 따라 설치한 기구는?', answer: '반민족 행위 특별 조사 위원회', aliases: ['반민특위', '반민족행위특별조사위원회'], explanation: '반민특위는 이승만 정부의 비협조와 경찰의 습격 사건 등으로 공소 시효가 단축되며 실질적 처벌에 한계를 보였습니다.' },
+      { id: 'arc_197', topicKey: 'mod_a_27', level: 'advanced', era: 'modern', type: 'ox', question: '1949년 제정된 농지 개혁법은 무상 몰수·무상 분배 원칙에 따라 지주의 토지를 전액 무상으로 몰수하여 소작농에게 나누어 주었다.', answer: 'X', explanation: '[X] 무상 몰수·무상 분배는 북한의 토지 개혁 방식이며, 대한민국의 1949년 농지 개혁법은 유상 매수·유상 분배 원칙에 따라 가구당 3정보를 초과하는 농지를 매입해 분배했습니다.', sourceBasis: '국가법령정보센터 - 법률 제31호 농지개혁법(1949. 6. 21. 제정) 유상 매수·분배 조항' },
+      { id: 'arc_198', topicKey: 'mod_a_28', level: 'advanced', era: 'modern', type: 'choice', question: '1954년 이승만 정부가 초대 대통령에 한해 중임 제한을 철폐하기 위해 통과시킨 개헌은?', choices: ['① 사사오입 개헌', '② 발췌 개헌', '③ 3선 개헌', '④ 유신 헌법'], answer: 0, explanation: '부결 선포된 개헌안을 정족수 계산의 반올림 논리(사사오입)를 동원해 가결로 번복한 사건입니다.' },
+      { id: 'arc_199', topicKey: 'mod_a_29', level: 'advanced', era: 'modern', type: 'short', question: '1972년 10월 박정희 정부가 대통령의 긴급 조치권과 통일주체국민회의를 통한 간선제를 도입하며 선포한 헌법은?', answer: '유신 헌법', aliases: ['유신헌법', '10월 유신'], explanation: '유신 체제에 맞서 장준하·함석헌 등의 개헌 청원 백만인 서명 운동과 3·1 민주 구국 선언 등이 전개되었습니다.' },
+      { id: 'arc_200', topicKey: 'mod_a_30', level: 'advanced', era: 'modern', type: 'ox', question: '1991년 남북 고위급 회담에서 채택된 남북 기본 합의서는 남북 관계를 나라와 나라 사이의 관계가 아닌 통일을 지향하는 과정에서 잠정적으로 형성되는 특수 관계로 규정하였다.', answer: 'O', explanation: '남북 기본 합의서는 화해와 불가침 및 교류·협력에 관한 합의를 담은 역사적 문서입니다.', sourceBasis: '통일부 남북회담본부 - 1991년 12월 남북 사이의 화해와 불가침 및 교류·협력에 관한 합의서 전문' }
+    ];
+
+    /* ==========================================================================
+       [데이터베이스 2] 실전 모의고사 전용 DB (총 100제 - 오직 한능검 공식 기출 스타일)
+       - 심화(advanced) 50제 (1~50번 시대순 배치, 1점 10문항 + 2점 30문항 + 3점 10문항 = 정확히 100점)
+       - 기본(basic) 50제 (1~50번 시대순 배치, 1점 10문항 + 2점 30문항 + 3점 10문항 = 정확히 100점)
+       ========================================================================== */
+    const OFFICIAL_EXAM_DB = [
+      // ==================== [A] 심화 (advanced) 50문항 (1~50번) ====================
+      { id: 'adv_01', examNo: 1, examRound: '제72회 심화', level: 'advanced', point: 1, era: 'ancient', question: '밑줄 친 ‘이 시대’의 생활 모습으로 옳은 것은?', source: '연천 전곡리 유적에서는 동아시아 최초로 아슐리안형 주먹도끼가 발견되어 <u>이 시대</u> 한반도 인류의 도구 제작 기술을 보여주었다.', choices: ['① 빗살무늬토기를 제작하여 식량을 저장하였다.', '② 주로 동굴이나 강가의 막집에 거주하며 이동 생활을 하였다.', '③ 반달 돌칼을 이용하여 벼 이삭을 수확하였다.', '④ 지배층의 무덤으로 고인돌과 돌널무덤을 축조하였다.', '⑤ 철제 농기구를 보급하여 농업 생산력을 크게 높였다.'], answer: 1, explanation: '주먹도끼가 사용된 시대는 구석기 시대입니다. 구석기 시대에는 동굴이나 막집에서 살며 사냥과 채집을 했습니다.' },
+      { id: 'adv_02', examNo: 2, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'ancient', question: '(가) 국가에 대한 설명으로 옳은 것은?', source: '• 왕 아래에 상가, 고추가 등의 대가들이 있었으며, 각기 사자·조의·선인을 거느렸다.\n• 10월에 제천 행사인 동맹을 열었으며, 혼인 풍속으로 서옥제가 있었다.', choices: ['① 읍락 간의 경계를 중시하는 책화가 있었다.', '② 여러 가(加)들이 사출도를 주관하였다.', '③ 12월에 영고라는 제천 행사를 열었다.', '④ 죄인을 가두는 감옥이 없었으며 대가들이 평의하여 처결하였다.', '⑤ 가족이 죽으면 가매장했다가 뼈만 추려 목곽에 안치하였다.'], answer: 3, explanation: '동맹과 서옥제, 상가·고추가의 관직이 있었던 나라는 고구려입니다.' },
+      { id: 'adv_03', examNo: 3, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'ancient', question: '다음 자료의 (가)에 들어갈 내용으로 옳은 것은?', source: '위만 조선은 한나라와 진번·임둔 등 주변 지역 사이의 (가)을(를) 독점하여 경제적·군사적 성장을 이루었다.', choices: ['① 중계 무역', '② 벽란도 무역', '③ 조공 무역', '④ 공무역과 사무역', '⑤ 청해진 해상 무역'], answer: 0, explanation: '위만 조선은 지리적 이점을 활용해 한과 주변 소국 사이의 중계 무역 이익을 독점했습니다.' },
+      { id: 'adv_04', examNo: 4, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'ancient', question: '(가) 국왕의 업적으로 옳은 것은?', source: '백제 (가)이(가) 태자와 함께 군사 3만을 거느리고 고구려의 평양성을 공격하여 고국원왕을 전사시켰으며, 마한의 남은 세력을 병합하였다.', choices: ['① 근초고왕', '② 침류왕', '③ 무왕', '④ 의자왕', '⑤ 동성왕'], answer: 0, explanation: '근초고왕은 4세기 백제의 전성기를 이끌며 평양성을 공격하고 고흥에게 서기를 편찬하게 했습니다.' },
+      { id: 'adv_05', examNo: 5, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'ancient', question: '(가) 인물에 대한 설명으로 옳은 것은?', source: '백제 개로왕이 위나라에 보낸 국서: “고구려의 (가)이(가) 평양으로 도읍을 옮긴 뒤 남진 정책을 펴고 있으니 원병을 보내주십시오.”', choices: ['① 진대법을 실시하여 빈민을 구제하였다.', '② 신라에 침입한 왜구를 격퇴해 주었다.', '③ 낙랑군을 축출하고 요동 진출을 꾀하였다.', '④ 중원 고구려비를 건립하여 한강 유역 진출을 기념하였다.', '⑤ 태학을 설립하고 율령을 반포하였다.'], answer: 3, explanation: '장수왕은 427년 평양 천도 후 남진 정책을 펴고 충주(중원) 고구려비를 건립했습니다.' },
+      { id: 'adv_06', examNo: 6, examRound: '제71회 심화', level: 'advanced', point: 3, era: 'ancient', question: '다음 자료의 비석이 건립된 왕의 재위 기간에 있었던 사실로 옳은 것은?', source: '“무릇 국경이 새로 개척됨에 따라 임금께서 순수하시어 민심을 살피고자 하셨다. … 거칠부 등이 왕을 수행하였다.” - 창녕 신라 진흥왕 척경비', choices: ['① 이사부를 보내 우산국을 복속하였다.', '② 이차돈의 순교를 계기로 불교를 공인하였다.', '③ 황룡사 9층 목탑을 건립하였다.', '④ 화랑도를 국가적 조직으로 개편하였다.', '⑤ 병부와 상대등 제도를 처음 설치하였다.'], answer: 3, explanation: '신라 진흥왕은 화랑도를 국가적 조직으로 개편하고 대가야를 병합하며 한강 유역을 장악했습니다.' },
+      { id: 'adv_07', examNo: 7, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'ancient', question: '(가) 문화유산에 대한 설명으로 옳은 것은?', source: '충남 부여 능산리 절터에서 발견된 (가)은(는) 백제인의 뛰어난 금속 공예 기술과 도교·불교적 세계관이 어우러진 걸작으로, 뚜껑 꼭대기에 봉황이 장식되어 있다.', choices: ['① 고구려 양식의 영향을 받은 돌무지무덤이다.', '② 무령왕릉에서 출토된 금제 관식이다.', '③ 백제 금동 대향로이다.', '④ 미륵사지 석탑에서 출토된 사리 봉영기이다.', '⑤ 익산 왕궁리 오층 석탑의 유물이다.'], answer: 2, explanation: '부여 능산리 절터에서 출토된 백제 금동 대향로에 대한 설명입니다.' },
+      { id: 'adv_08', examNo: 8, examRound: '제70회 심화', level: 'advanced', point: 1, era: 'ancient', question: '밑줄 친 ‘이 나라’에 대한 설명으로 옳은 것은?', source: '고령 지산동 고분군은 후기 가야 연맹을 주도한 <u>이 나라</u>의 지배층 무덤군으로, 순장 풍습과 함께 철제 갑옷 및 금동관 등이 출토되었다.', choices: ['① 대가야', '② 금관가야', '③ 소가야', '④ 고령가야', '⑤ 비화가야'], answer: 0, explanation: '5세기 후반 고령을 중심으로 성장하여 후기 가야 연맹을 주도한 나라는 대가야입니다.' },
+      { id: 'adv_09', examNo: 9, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'ancient', question: '다음 전투가 벌어진 시기의 사실로 옳은 것은?', source: '“당 태종이 대군을 이끌고 요동성과 백암성을 함락한 뒤 안시성을 포위하였으나, 성주와 군민이 60여 일간 필사적으로 항전하여 당군을 물리쳤다.”', choices: ['① 연개소문이 정변을 일으켜 권력을 장악한 직후였다.', '② 을지문덕이 살수에서 적군을 대파하였다.', '③ 장수왕이 한성을 함락하고 개로왕을 전사시켰다.', '④ 신라와 당이 연합하여 백제를 멸망시킨 뒤였다.', '⑤ 소수림왕이 불교를 공인하고 율령을 반포하였다.'], answer: 0, explanation: '645년 안시성 싸움은 연개소문이 권력을 장악한 직후 당 태종의 침입을 물리친 전투입니다.' },
+      { id: 'adv_10', examNo: 10, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'goryeo', question: '(가) 국가에 대한 설명으로 옳은 것은?', source: '일본에 보낸 국서: “고려 국왕 대흠무(문왕)가 아뢴다. 천손이 거처하는 곳에 부름을 받아 옛 터를 회복하고 부여의 유속을 지니고 있다.”', choices: ['① 5경 15부 62주의 지방 행정 조직을 갖추었다.', '② 9주 5소경 체제를 정비하였다.', '③ 골품제를 바탕으로 신분 질서를 유지하였다.', '④ 전국을 5도 양계로 나누어 다스렸다.', '⑤ 상수리 제도를 시행하여 지방 세력을 견제하였다.'], answer: 0, explanation: '대흠무(문왕)는 발해의 제3대 왕이며, 발해는 선왕 때 5경 15부 62주 체제를 완성했습니다.' },
+      { id: 'adv_11', examNo: 11, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'goryeo', question: '다음 정책을 추진한 통일 신라 국왕은?', source: '• 독서삼품과를 실시하여 유교 경전의 이해 수준에 따라 관리를 등용하였다.\n• 왕권 안정을 위해 6두품 세력을 적극 기용하고자 하였으나 진골 귀족의 반발을 샀다.', choices: ['① 원성왕', '② 문무왕', '③ 경덕왕', '④ 혜공왕', '⑤ 흥덕왕'], answer: 0, explanation: '통일 신라 하대 원성왕은 국학 학생을 대상으로 독서삼품과를 실시했습니다.' },
+      { id: 'adv_12', examNo: 12, examRound: '제72회 심화', level: 'advanced', point: 3, era: 'goryeo', question: '다음 승려에 대한 설명으로 옳은 것은?', source: '“원효가 해골에 고인 물을 마시고 일체유심조의 깨달음을 얻었으며, 아미타 신앙을 전파하여 불교 대중화에 크게 기여하였다.”', choices: ['① 화엄일승법계도를 저술하여 화엄 사상을 정리하였다.', '② 무애가를 지어 부르며 백성들에게 불교를 알렸다.', '③ 천태종을 창시하여 교관겸수를 제창하였다.', '④ 수선사 결사를 주도하며 정혜쌍수를 주장하였다.', '⑤ 왕오천축국전을 저술하여 인도와 중앙아시아를 소개하였다.'], answer: 1, explanation: '원효는 일심과 화쟁 사상을 바탕으로 무애가를 지어 불교 대중화에 힘썼습니다.' },
+      { id: 'adv_13', examNo: 13, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'goryeo', question: '고려 태조 왕건이 추진한 정책으로 옳은 것을 <보기>에서 고른 것은?', source: 'ㄱ. 기인 제도와 사심관 제도를 시행하였다.\nㄴ. 쌍기의 건의를 받아들여 과거제를 도입하였다.\nㄷ. 흑창을 설치하여 빈민을 구제하였다.\nㄹ. 12목에 지방관을 파견하였다.', choices: ['① ㄱ, ㄴ', '② ㄱ, ㄷ', '③ ㄴ, ㄷ', '④ ㄴ, ㄹ', '⑤ ㄷ, ㄹ'], answer: 1, explanation: '태조 왕건은 기인·사심관 제도를 시행하고 빈민 구제 기구인 흑창을 설치했습니다.' },
+      { id: 'adv_14', examNo: 14, examRound: '제72회 심화', level: 'advanced', point: 3, era: 'goryeo', question: '다음 자료와 관련된 시기(고려)에 있었던 사실로 옳은 것은?', source: '서희가 소손녕에게 말하기를 “우리나라는 바로 고구려의 옛 땅입니다. 그러므로 국호를 고려라 하고 평양에 도읍한 것입니다.”라고 하였다.', choices: ['① 강동 6주를 확보하여 영토를 압록강까지 넓혔다.', '② 윤관이 별무반을 이끌고 동북 9성을 축조하였다.', '③ 정중부 등이 정변을 일으켜 문신들을 제거하였다.', '④ 최우가 강화도로 천도하여 대몽 항전을 전개하였다.', '⑤ 공민왕이 쌍성총관부를 공격하여 수복하였다.'], answer: 0, explanation: '993년 거란의 1차 침입 당시 서희의 외교 담판으로 압록강 동쪽의 강동 6주를 확보했습니다.' },
+      { id: 'adv_15', examNo: 15, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'goryeo', question: '(가) 기구에 대한 설명으로 옳은 것은?', source: '고려의 독자적인 귀족 회의 기구인 (가)은(는) 중서문하성의 재신과 중추원의 추밀이 모여 국방과 군사 문제를 논의하던 곳으로, 원 간섭기에는 도평의사사로 개편되었다.', choices: ['① 도병마사', '② 식목도감', '③ 어사대', '④ 삼사', '⑤ 상서성'], answer: 0, explanation: '도병마사는 국방 문제를 논의하던 귀족 회의 기구로, 원 간섭기에 도평의사사로 개편되며 최고 정무 기구가 되었습니다.' },
+      { id: 'adv_16', examNo: 16, examRound: '제71회 심화', level: 'advanced', point: 3, era: 'goryeo', question: '다음 승려의 활동으로 옳은 것은?', source: '문종의 아들로 출가한 대각국사 의천은 교종의 입장에서 선종을 통합하고자 하였으며, 속장경(교장)을 편찬하였다.', choices: ['① 해동 천태종을 창시하고 교관겸수를 제창하였다.', '② 수선사 결사를 제창하여 승려 본연의 자세를 강조하였다.', '③ 백련사 결사를 주도하여 참회와 염불을 강조하였다.', '④ 화엄일승법계도를 저술하였다.', '⑤ 무애가를 지어 정토 신앙을 전파하였다.'], answer: 0, explanation: '의천은 국청사를 창건하여 해동 천태종을 개창하고 이론과 실천을 함께 닦는 교관겸수를 주장했습니다.' },
+      { id: 'adv_17', examNo: 17, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'goryeo', question: '고려 무신 집권기 보조국사 지눌에 대한 설명으로 옳은 것은?', choices: ['① 수선사 결사를 주도하고 정혜쌍수와 돈오점수를 주장하였다.', '② 천태종을 창시하여 교종과 선종을 통합하였다.', '③ 삼국유사를 저술하여 단군 신화를 수록하였다.', '④ 해동고승전을 편찬하였다.', '⑤ 팔만대장경 조판을 직접 지휘하였다.'], answer: 0, explanation: '지눌은 송광사(수선사) 결사를 이끌며 정혜쌍수·돈오점수를 제창했습니다.' },
+      { id: 'adv_18', examNo: 18, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'goryeo', question: '공민왕이 추진한 반원 자주 개혁 정책으로 옳지 않은 것은?', choices: ['① 정동행성 이문소를 폐지하였다.', '② 신돈을 등용하여 전민변정도감을 설치하였다.', '③ 몽골풍을 금지하고 변발과 호복을 폐지하였다.', '④ 관제를 문종 때의 제도로 복구하였다.', '⑤ 정방을 설치하여 인사권을 장악하였다.'], answer: 4, explanation: '정방은 최우가 설치한 인사 기구이며, 공민왕은 오히려 정방을 폐지했습니다.' },
+      { id: 'adv_19', examNo: 19, examRound: '제71회 심화', level: 'advanced', point: 1, era: 'goryeo', question: '다음 사건을 계기로 정권을 장악한 인물은?', source: '“우왕과 최영이 명나라의 철령위 설치 통보에 반발하여 요동 정벌을 단행하자, 압록강 하류의 위화도에 이른 군대가 회군을 단행하였다.”', choices: ['① 이성계', '② 정몽주', '③ 최충헌', '④ 왕건', '⑤ 강감찬'], answer: 0, explanation: '1388년 위화도 회군으로 실권을 장악한 이성계와 신진 사대부는 과전법을 공포하며 조선 건국의 토대를 닦았습니다.' },
+      { id: 'adv_20', examNo: 20, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'joseon', question: '다음 업적을 남긴 조선 국왕에 대한 설명으로 옳은 것은?', source: '• 사병을 혁파하여 군사권을 장악하였다.\n• 6조직계제를 실시하여 의정부의 권한을 약화시켰다.\n• 호패법을 시행하여 호구와 인구를 파악하였다.', choices: ['① 태종', '② 세종', '③ 세조', '④ 성종', '⑤ 중종'], answer: 0, explanation: '사병 혁파, 6조직계제, 호패법 시행은 조선 제3대 국왕 태종의 왕권 강화 정책입니다.' },
+      { id: 'adv_21', examNo: 21, examRound: '제70회 심화', level: 'advanced', point: 1, era: 'joseon', question: '세종 대왕 재위 시기에 편찬된 서적으로 옳지 않은 것은?', choices: ['① 농사직설', '② 삼강행실도', '③ 칠정산', '④ 용비어천가', '⑤ 경국대전'], answer: 4, explanation: '경국대전은 세조 때 편찬을 시작하여 성종 때 완성·반포되었습니다.' },
+      { id: 'adv_22', examNo: 22, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'joseon', question: '조선 세조 때 현직 관리에게만 수조권을 지급하기 위해 시행한 토지 제도는?', choices: ['① 직전법', '② 과전법', '③ 전시과', '④ 녹읍', '⑤ 정전'], answer: 0, explanation: '세조는 수신전·휼양전을 폐지하고 현직 관리에게만 토지를 지급하는 직전법을 실시했습니다.' },
+      { id: 'adv_23', examNo: 23, examRound: '제72회 심화', level: 'advanced', point: 3, era: 'joseon', question: '다음 자료에 나타난 제도에 대한 설명으로 옳은 것은?', source: '“조광조가 건의하기를, ‘현량과를 실시하여 학행이 뛰어난 선비를 천거로 등용하게 하소서’라고 하니 왕이 이를 따랐다.”', choices: ['① 기묘사화가 일어나는 계기가 되었다.', '② 무오사화로 인해 폐지되었다.', '③ 갑자사화 때 훈구 세력이 제안하였다.', '④ 을사사화 이후 외척이 권력을 잡으며 시행되었다.', '⑤ 붕당 정치가 시작되는 직접적 원인이 되었다.'], answer: 0, explanation: '조광조의 현량과 실시와 위훈 삭제 요구는 훈구 세력의 반발을 불러 기묘사화(1519)의 원인이 되었습니다.' },
+      { id: 'adv_24', examNo: 24, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'joseon', question: '(가) 전쟁 중에 있었던 사실로 옳은 것은?', source: '“곽재우가 의령에서 붉은 옷을 입고 의병을 일으켜 스스로 천강홍의장군이라 칭하며 왜적을 격퇴하였다.”', choices: ['① 권율이 행주산성에서 왜군을 크게 물리쳤다.', '② 최윤덕과 김종서가 4군 6진을 개척하였다.', '③ 윤관이 여진을 몰아내고 동북 9성을 쌓았다.', '④ 김상용이 강화도에서 순절하였다.', '⑤ 임경업이 백마산성에서 항전하였다.'], answer: 0, explanation: '곽재우의 의병 활동은 임진왜란 시기이며, 권율의 행주 대첩 역시 임진왜란 3대 대첩 중 하나입니다.' },
+      { id: 'adv_25', examNo: 25, examRound: '제71회 심화', level: 'advanced', point: 3, era: 'joseon', question: '광해군이 추진한 정책으로 옳은 것은?', choices: ['① 명과 후금 사이에서 중립 외교를 펼쳤다.', '② 청에 대한 복수를 내세우며 북벌론을 추진하였다.', '③ 서인을 몰아내고 남인을 대거 등용하는 경신환국을 단행하였다.', '④ 속대전을 편찬하여 법제를 정비하였다.', '⑤ 규장각을 설치하여 학문 연구를 장려하였다.'], answer: 0, explanation: '광해군은 강홍립을 파견할 때 상황에 따라 대처하라고 지시하는 등 실리적 중립 외교를 펼쳤습니다.' },
+      { id: 'adv_26', examNo: 26, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'joseon', question: '인조 때 풍흉에 관계없이 전세를 1결당 4~6두로 고정하여 징수한 제도는?', choices: ['① 영정법', '② 대동법', '③ 균역법', '④ 공법', '⑤ 과전법'], answer: 0, explanation: '영정법은 농민의 전세 부담을 줄여주기 위해 전세율을 1결당 4~6두로 고정한 법입니다.' },
+      { id: 'adv_27', examNo: 27, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'joseon', question: '다음 법령이 시행된 결과로 옳은 것은?', source: '“영조께서 백성의 군포 부담이 과중함을 염려하시어 1년에 2필씩 내던 군포를 1필로 줄이시고, 부족분은 어염세와 선박세, 결작 등으로 보충하게 하셨다.”', choices: ['① 공인(貢人)이 성장하여 상품 화폐 경제가 발달하였다.', '② 선무군관포가 징수되었다.', '③ 풍흉에 관계없이 전세를 1결당 4~6두로 고정하였다.', '④ 과전법이 폐지되고 직전법이 시행되었다.', '⑤ 호포제가 실시되어 양반에게도 군포를 징수하였다.'], answer: 1, explanation: '영조 때 시행된 균역법은 결작, 어염선세, 일부 상류층에게 부과한 선무군관포 등으로 재정을 보충했습니다.' },
+      { id: 'adv_28', examNo: 28, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'joseon', question: '정조가 추진한 개혁 정책에 대한 설명으로 옳지 않은 것은?', choices: ['① 수원 화성을 축조하여 개혁 정치의 중심지로 삼으려 하였다.', '② 시전 상인의 금난전권을 폐지하는 신해통공을 단행하였다.', '③ 초계문신제를 실시하여 젊은 관료들을 재교육하였다.', '④ 비변사를 혁파하고 의정부의 기능을 회복시켰다.', '⑤ 대전통편을 편찬하여 법전을 정비하였다.'], answer: 3, explanation: '비변사를 폐지한 인물은 흥선 대원군입니다.' },
+      { id: 'adv_29', examNo: 29, examRound: '제72회 심화', level: 'advanced', point: 3, era: 'joseon', question: '(가) 인물에 대한 설명으로 옳은 것은?', source: '“북학의를 저술하여 청의 문물을 적극 수용할 것을 주장하였으며, 소비를 권장하여 생산을 자극해야 한다는 우물물 비유를 들었다.”', choices: ['① 박제가', '② 박지원', '③ 홍대용', '④ 유형원', '⑤ 이익'], answer: 0, explanation: '북학의를 저술하고 소비론(우물물 비유)을 주장한 북학파 실학자는 박제가입니다.' },
+      { id: 'adv_30', examNo: 30, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'joseon', question: '반계수록을 저술하여 신분에 따라 토지를 차등 분배하는 균전론을 주장한 중농학파 실학자는?', choices: ['① 유형원', '② 이익', '③ 정약용', '④ 홍대용', '⑤ 박제가'], answer: 0, explanation: '중농학파의 선구자 유형원은 반계수록에서 자영농 육성을 위한 균전론을 제시했습니다.' },
+      { id: 'adv_31', examNo: 31, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'joseon', question: '다음 사건이 일어난 배경으로 옳은 것은?', source: '“홍경래가 평안도 가산에서 봉기하여 ‘조정이 서북인을 차별하여 등용하지 않는다’며 격문을 발표하였다.”', choices: ['① 세도 정치기 삼정의 문란과 서북민에 대한 지역 차별', '② 이괄이 논공행상에 불만을 품고 반란을 일으킴', '③ 이인좌가 영조의 왕위 계승 정통성을 부정함', '④ 만적이 신분 해방을 도모하며 개경에서 봉기함', '⑤ 망이·망소이가 공주 명학소에서 봉기함'], answer: 0, explanation: '1811년 홍경래의 난은 세도 정치기 삼정의 문란과 평안도민에 대한 정치적 차별이 원인이 되어 발생했습니다.' },
+      { id: 'adv_32', examNo: 32, examRound: '제72회 심화', level: 'advanced', point: 1, era: 'joseon', question: '1862년 진주 농민 봉기를 시작으로 전국적으로 확산된 임술 농민 봉기에 대응하여 정부가 설치한 기구는?', choices: ['① 삼정이정청', '② 전민변정도감', '③ 진휼청', '④ 상평창', '⑤ 비변사'], answer: 0, explanation: '철종 때 삼정의 문란으로 전국적인 농민 봉기가 일어나자 정부는 삼정이정청을 설치했습니다.' },
+      { id: 'adv_33', examNo: 33, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'modern', question: '흥선 대원군이 추진한 정책으로 옳지 않은 것은?', choices: ['① 경복궁 중건을 위해 원납전을 징수하였다.', '② 전국에 척화비를 세워 통상 수교 거부 의지를 밝혔다.', '③ 삼정의 문란을 시정하기 위해 사창제를 실시하였다.', '④ 통리기무아문을 설치하여 개화 정책을 총괄하였다.', '⑤ 호포제를 실시하여 양반에게도 군포를 부과하였다.'], answer: 3, explanation: '통리기무아문은 1880년 고종 정부가 개화 정책을 추진하기 위해 설치한 기구입니다.' },
+      { id: 'adv_34', examNo: 34, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'modern', question: '1871년 제너럴 셔먼호 사건을 구실로 강화도를 침략한 미국군에 맞서 광성보에서 결사 항전한 장수는?', choices: ['① 어재연', '② 양헌수', '③ 한성근', '④ 김시민', '⑤ 신립'], answer: 0, explanation: '신미양요 당시 어재연 장군이 이끄는 수비대는 강화도 광성보에서 미군에 맞서 결사 항전했습니다.' },
+      { id: 'adv_35', examNo: 35, examRound: '제72회 심화', level: 'advanced', point: 3, era: 'modern', question: '다음 사건의 전개 과정에서 있었던 사실로 옳은 것은?', source: '“김옥균, 박영효 등 급진 개화파가 우정총국 개국 축하연을 이용하여 정변을 일으키고 개화당 정부를 수립하였다.”', choices: ['① 14개조 정강을 발표하여 문벌 폐지와 인민 평등권을 주장하였다.', '② 청과 일본 사이에 제물포 조약이 체결되었다.', '③ 보빙사가 미국에 파견되었다.', '④ 교조 신원 운동이 전개되었다.', '⑤ 을미사변이 발생하였다.'], answer: 0, explanation: '1884년 갑신정변 당시 급진 개화파는 14개조 정강을 발표했으나 청군의 개입으로 3일 만에 실패했습니다.' },
+      { id: 'adv_36', examNo: 36, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'modern', question: '(가) 사건에 대한 설명으로 옳은 것은?', source: '“전봉준 등이 고부 군수 조병갑의 횡포에 맞서 봉기한 뒤, 황토현 전투와 황룡촌 전투에서 관군을 격파하고 전주성을 점령하였다.”', choices: ['① 청과 일본이 텐진 조약을 구실로 조선에 군대를 파병하였다.', '② 일본이 경복궁을 점령하고 을미개혁을 단행하였다.', '③ 영국의 거문도 불법 점령 사건을 불러왔다.', '④ 조선책략이 유포되어 영남 만인소가 일어났다.', '⑤ 한성 조약이 체결되어 배상금을 지불하였다.'], answer: 0, explanation: '전주성이 함락되자 조선 정부는 청에 원병을 요청했고, 일본도 텐진 조약을 내세워 파병했습니다.' },
+      { id: 'adv_37', examNo: 37, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'modern', question: '대한 제국이 추진한 광무개혁의 내용으로 옳은 것은?', choices: ['① 양전 사업을 실시하고 지계를 발급하였다.', '② 군국기무처를 설치하여 신분제를 폐지하였다.', '③ 단발령을 시행하고 태양력을 채택하였다.', '④ 경부선 철도를 부설하였다.', '⑤ 홍범 14조를 반포하였다.'], answer: 0, explanation: '대한 제국은 구본신참의 원칙 아래 광무개혁을 추진하며 양전 사업과 지계 발급 등을 시행했습니다.' },
+      { id: 'adv_38', examNo: 38, examRound: '제72회 심화', level: 'advanced', point: 3, era: 'modern', question: '다음 단체의 활동으로 옳은 것은?', source: '“안창호, 양기탁 등이 비밀 결사로 조직하였으며, 대성 학교와 오산 학교를 설립하고 태극 서관과 자기 회사를 운영하였다.”', choices: ['① 신민회', '② 보안회', '③ 헌정연구회', '④ 대한자강회', '⑤ 독립협회'], answer: 0, explanation: '1907년 조직된 신민회는 실력 양성과 무장 투쟁 준비를 병행하며 남만주 삼원보에 신흥강습소를 세웠습니다.' },
+      { id: 'adv_39', examNo: 39, examRound: '제70회 심화', level: 'advanced', point: 1, era: 'modern', question: '1920년대 일제의 이른바 ‘문화 통치’ 시기에 있었던 사실로 옳은 것은?', choices: ['① 산미 증식 계획을 실시하여 한국의 쌀을 수탈하였다.', '② 국가 총동원법을 제정하여 인적·물적 자원을 수탈하였다.', '③ 조선 태형령을 제정하여 한국인에게만 태형을 가하였다.', '④ 황국 신민 서사 암송을 강요하였다.', '⑤ 토지 조사 사업을 실시하였다.'], answer: 0, explanation: '1920년대 문화 통치기 일제는 산미 증식 계획을 추진하고 치안 유지법을 제정했습니다.' },
+      { id: 'adv_40', examNo: 40, examRound: '제71회 심화', level: 'advanced', point: 3, era: 'modern', question: '(가) 단체에 대한 설명으로 옳은 것은?', source: '“김원봉이 1919년 만주 지린성에서 조직하였으며, 신채호가 작성한 조선 혁명 선언을 활동 지침으로 삼아 식민 통치 기관 파괴와 요인 암살을 전개하였다.”', choices: ['① 의열단', '② 한인 애국단', '③ 한국광복군', '④ 조선의용대', '⑤ 대한광복회'], answer: 0, explanation: '김원봉이 결성하고 신채호의 조선 혁명 선언을 지침으로 삼은 무장 의열 투쟁 단체는 의열단입니다.' },
+      { id: 'adv_41', examNo: 41, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'modern', question: '1920년 6월 홍범도가 이끄는 대한독립군 등이 일본군 추격대를 유인하여 대승을 거둔 전투는?', choices: ['① 봉오동 전투', '② 청산리 대첩', '③ 쌍성보 전투', '④ 영릉가 전투', '⑤ 흥경성 전투'], answer: 0, explanation: '봉오동 전투는 1920년대 독립 전쟁의 첫 대규모 승전으로, 이후 청산리 대첩으로 이어졌습니다.' },
+      { id: 'adv_42', examNo: 42, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'modern', question: '1920년대 평양에서 조만식 등의 주도로 시작되어 “내 살림 내 것으로”라는 구호를 내걸었던 경제적 민족 운동은?', choices: ['① 물산 장려 운동', '② 국채 보상 운동', '③ 브나로드 운동', '④ 새마을 운동', '⑤ 형평 운동'], answer: 0, explanation: '물산 장려 운동은 일본 자본 침투에 맞서 토산품 애용과 민족 기업 육성을 꾀한 운동입니다.' },
+      { id: 'adv_43', examNo: 43, examRound: '제71회 심화', level: 'advanced', point: 1, era: 'modern', question: '1929년 한국인 학생과 일본인 학생 간의 충돌을 계기로 일어나 3·1 운동 이후 최대 규모의 항일 민족 운동으로 발전한 사건은?', choices: ['① 광주 학생 항일 운동', '② 6·10 만세 운동', '③ 원산 총파업', '④ 암태도 소작 쟁의', '⑤ 4·19 혁명'], answer: 0, explanation: '광주 학생 항일 운동은 신간회의 진상 조사단 파견과 지원 속에 전국적인 항일 시위로 확산되었습니다.' },
+      { id: 'adv_44', examNo: 44, examRound: '제72회 심화', level: 'advanced', point: 2, era: 'modern', question: '1940년 충칭에서 창설된 대한민국 임시 정부의 정규군으로, 영국군과 연합하여 인도·미얀마 전선에서 활약하고 국내 진공 작전을 준비한 부대는?', choices: ['① 한국광복군', '② 조선혁명군', '③ 한국독립군', '④ 북로군정서', '⑤ 대한독립군'], answer: 0, explanation: '지청천을 총사령관으로 창설된 한국광복군은 대일 선전 포고를 하고 연합군과 공동 작전을 수행했습니다.' },
+      { id: 'adv_45', examNo: 45, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'modern', question: '1946년 여운형과 김규식 등이 중심이 되어 통일 임시 정부 수립을 위해 발표한 좌우 합작 7원칙에 대한 설명으로 옳은 것은?', choices: ['① 토지 개혁(유상 매입·무상 분배)과 친일파 처벌 원칙을 담았다.', '② 남한만의 단독 정부 수립을 공식 지지하였다.', '③ 미·소 공동 위원회의 해체를 요구하였다.', '④ 신탁 통치 즉각 실시를 주장하였다.', '⑤ 5·10 총선거 참여를 선언하였다.'], answer: 0, explanation: '좌우 합작 7원칙은 좌익의 무상 몰수·무상 분배와 우익의 유상 매입·유상 분배를 절충한 유상 매입·무상 분배를 제시했습니다.' },
+      { id: 'adv_46', examNo: 46, examRound: '제71회 심화', level: 'advanced', point: 2, era: 'modern', question: '1952년 부산이 임시 수도이던 시절 이승만 정부가 대통령 직선제 개헌안을 강압적으로 통과시킨 사건은?', choices: ['① 발췌 개헌', '② 사사오입 개헌', '③ 3선 개헌', '④ 4·13 호헌 조치', '⑤ 유신 헌법'], answer: 0, explanation: '발췌 개헌으로 이승만 대통령은 제2대 대통령에 재선되었습니다.' },
+      { id: 'adv_47', examNo: 47, examRound: '제72회 심화', level: 'advanced', point: 1, era: 'modern', question: '1960년 4·19 혁명 이후 성립된 장면 내각 시기의 모습으로 옳은 것은?', choices: ['① 내각 책임제와 양원제 국회가 운영되었다.', '② 통일주체국민회의에서 대통령을 선출하였다.', '③ 국가보위비상대책위원회가 설치되었다.', '④ 금융 실명제가 전면 실시되었다.', '⑤ 5개년 경제 개발 계획이 4차까지 완료되었다.'], answer: 0, explanation: '4·19 혁명 직후 허정 과도 정부를 거쳐 내각 책임제 개헌이 이루어지고 장면 내각이 출범했습니다.' },
+      { id: 'adv_48', examNo: 48, examRound: '제70회 심화', level: 'advanced', point: 2, era: 'modern', question: '1972년 남북한 당국이 최초로 합의하여 발표한 7·4 남북 공동 성명의 통일 3대 원칙에 해당하는 것은?', choices: ['① 자주·평화·민족 대단결', '② 화해·협력·불가침', '③ 개방·개혁·공동 번영', '④ 비핵화·교류·상호 존중', '⑤ 정전·평화 협정·군축'], answer: 0, explanation: '7·4 남북 공동 성명에서는 자주·평화·민족 대단결의 통일 3대 원칙을 천명했습니다.' },
+      { id: 'adv_49', examNo: 49, examRound: '제71회 심화', level: 'advanced', point: 1, era: 'modern', question: '1987년 6월 민주 항쟁의 결과 노태우 민주정의당 대표가 발표한 6·29 민주화 선언의 핵심 내용은?', choices: ['① 5년 단임 대통령 직선제 개헌 수용', '② 내각 책임제 개헌 단행', '③ 통일주체국민회의 부활', '④ 긴급 조치 9호 선포', '⑤ 한일 기본 조약 체결'], answer: 0, explanation: '6·29 민주화 선언을 계기로 여야 합의로 현행 5년 단임 직선제 헌법이 마련되었습니다.' },
+      { id: 'adv_50', examNo: 50, examRound: '제72회 심화', level: 'advanced', point: 1, era: 'modern', question: '2000년 김대중 대통령과 김정일 국방위원장이 평양에서 분단 이후 최초의 남북 정상 회담을 열고 발표한 선언은?', choices: ['① 6·15 남북 공동 선언', '② 10·4 남북 공동 선언', '③ 남북 기본 합의서', '④ 한반도 비핵화 공동 선언', '⑤ 판문점 선언'], answer: 0, explanation: '6·15 남북 공동 선언을 계기로 개성 공단 건설, 이산가족 상봉, 경의선 복원 사업 등이 추진되었습니다.' },
+
+      // ==================== [B] 기본 (basic) 50문항 (1~50번) ====================
+      { id: 'bas_01', examNo: 1, examRound: '제70회 기본', level: 'basic', point: 1, era: 'ancient', question: '밑줄 친 ‘이 시대’의 생활 모습으로 옳은 것은?', source: '유네스코 세계 유산으로 등재된 고창·화순·강화 고인돌 유적은 <u>이 시대</u> 지배층의 권력과 경제력을 보여주는 대표적인 무덤 양식이다.', choices: ['① 빗살무늬토기를 제작하였다.', '② 반달 돌칼을 사용하여 곡식을 수확하였다.', '③ 철제 농기구를 보급하여 농업 생산력을 높였다.', '④ 주먹도끼와 찍개 등 뗀석기를 사용하였다.', '⑤ 오수전과 명도전 등 중국 화폐를 사용하였다.'], answer: 1, explanation: '고인돌이 축조된 청동기 시대에는 반달 돌칼로 곡식의 이삭을 수확했습니다.' },
+      { id: 'bas_02', examNo: 2, examRound: '제70회 기본', level: 'basic', point: 2, era: 'ancient', question: '다음 자료에 나타난 초기 국가는?', source: '• 왕 아래에 마가·우가·저가·구가 등의 가(加)들이 사출도를 다스렸다.\n• 12월에 영고라는 제천 행사를 열고 하늘에 제사를 지냈다.', choices: ['① 부여', '② 고구려', '③ 옥저', '④ 동예', '⑤ 마한'], answer: 0, explanation: '사출도와 영고, 순장 풍습이 있었던 초기 국가는 부여입니다.' },
+      { id: 'bas_03', examNo: 3, examRound: '제70회 기본', level: 'basic', point: 2, era: 'ancient', question: '다음 설명에 해당하는 초기 국가는?', source: '• 특산물로 단궁, 과하마, 반어피가 유명하였다.\n• 10월에 무천이라는 제천 행사를 열었으며, 다른 부족의 영역을 침범하면 변상하게 하는 책화가 있었다.', choices: ['① 동예', '② 옥저', '③ 부여', '④ 마한', '⑤ 진한'], answer: 0, explanation: '무천, 책화, 족외혼, 단궁·과하마·반어피는 모두 동예의 특징입니다.' },
+      { id: 'bas_04', examNo: 4, examRound: '제70회 기본', level: 'basic', point: 2, era: 'ancient', question: '고구려 소수림왕이 추진한 국가 체제 정비 정책으로 옳은 것은?', choices: ['① 불교를 수용하고 태학을 설립하였다.', '② 수도를 국내성에서 평양으로 옮겼다.', '③ 신라에 침입한 왜구를 격퇴하였다.', '④ 살수에서 수나라 군대를 대파하였다.', '⑤ 낙랑군을 몰아내고 영토를 넓혔다.'], answer: 0, explanation: '소수림왕은 전진으로부터 불교를 받아들이고 태학을 설립했으며 율령을 반포했습니다.' },
+      { id: 'bas_05', examNo: 5, examRound: '제70회 기본', level: 'basic', point: 2, era: 'ancient', question: '백제 무령왕에 대한 설명으로 옳은 것은?', choices: ['① 지방의 22담로에 왕족을 파견하여 지방 통제를 강화하였다.', '② 수도를 사비로 옮기고 국호를 남부여로 고쳤다.', '③ 평양성을 공격하여 고국원왕을 전사시켰다.', '④ 황산벌에서 신라군에 맞서 결사 항전하였다.', '⑤ 동진으로부터 불교를 공식 수용하였다.'], answer: 0, explanation: '무령왕은 22담로에 왕족을 파견하여 중흥의 발판을 마련했고, 벽돌무덤인 무령왕릉에 안장되었습니다.' },
+      { id: 'bas_06', examNo: 6, examRound: '제70회 기본', level: 'basic', point: 2, era: 'ancient', question: '신라 법흥왕의 업적으로 옳은 것은?', choices: ['① 병부를 설치하고 율령을 반포하였으며 불교를 공인하였다.', '② 한강 유역을 차지하고 순수비를 건립하였다.', '③ 국호를 신라로 정하고 우산국을 복속하였다.', '④ 황룡사 9층 목탑과 첨성대를 건립하였다.', '⑤ 매소성과 기벌포에서 당군을 물리쳤다.'], answer: 0, explanation: '법흥왕은 율령 반포, 공복 제정, 불교 공인, 금관가야 병합 등을 통해 중앙 집권 체제를 확립했습니다.' },
+      { id: 'bas_07', examNo: 7, examRound: '제70회 기본', level: 'basic', point: 1, era: 'ancient', question: '신라 선덕 여왕 재위 시기에 건립된 문화유산으로 옳은 것은?', choices: ['① 첨성대와 황룡사 9층 목탑', '② 석굴암과 불국사', '③ 성덕 대왕 신종', '④ 무구정광대다라니경', '⑤ 정림사지 오층 석탑'], answer: 0, explanation: '선덕 여왕 시기에는 첨성대와 자장의 건의로 황룡사 9층 목탑이 건립되었습니다.' },
+      { id: 'bas_08', examNo: 8, examRound: '제70회 기본', level: 'basic', point: 2, era: 'ancient', question: '고구려 강서대묘에 그려진 벽화로, 도교의 방위신을 나타낸 그림은?', choices: ['① 사신도', '② 수렵도', '③ 무용도', '④ 천마도', '⑤ 인왕제색도'], answer: 0, explanation: '강서대묘에는 청룡·백호·주작·현무의 사신도가 그려져 있습니다.' },
+      { id: 'bas_09', examNo: 9, examRound: '제70회 기본', level: 'basic', point: 2, era: 'goryeo', question: '통일 신라 신문왕이 왕권을 강화하기 위해 시행한 정책은?', choices: ['① 관료전을 지급하고 녹읍을 폐지하였다.', '② 독서삼품과를 처음 실시하였다.', '③ 완도에 청해진을 설치하였다.', '④ 시무 10조를 받아들여 개혁을 추진하였다.', '⑤ 불국사와 석굴암을 창건하였다.'], answer: 0, explanation: '신문왕은 진골 귀족의 경제 기반인 녹읍을 폐지하고 국학을 설립했습니다.' },
+      { id: 'bas_10', examNo: 10, examRound: '제70회 기본', level: 'basic', point: 2, era: 'goryeo', question: '통일 신라 촌락 문서(민정 문서)에 대한 설명으로 옳은 것은?', choices: ['① 촌주가 3년마다 호구, 토지 면적, 소와 말의 수, 뽕나무 수 등을 조사해 작성하였다.', '② 양반에게 지급한 과전의 수조권 내역을 기록한 장부이다.', '③ 호패법 시행을 위해 전국의 16세 이상 남성을 등록한 명부이다.', '④ 균역법 시행 후 결작 징수를 위해 작성한 토지 대장이다.', '⑤ 대동법 실시 이후 공인의 활동 내역을 적은 문서이다.'], answer: 0, explanation: '일본 쇼소인에서 발견된 신라 촌락 문서는 조세 수취와 노동력 동원을 위해 3년마다 작성되었습니다.' },
+      { id: 'bas_11', examNo: 11, examRound: '제70회 기본', level: 'basic', point: 2, era: 'goryeo', question: '발해에 대한 설명으로 옳은 것은?', choices: ['① 대조영이 동모산에서 건국하였으며 전성기에는 해동성국이라 불렸다.', '② 9주 5소경 체제를 정비하였다.', '③ 골품제를 바탕으로 신분 질서를 유지하였다.', '④ 팔만대장경을 조판하였다.', '⑤ 청해진을 설치하여 해상 무역을 장악하였다.'], answer: 0, explanation: '발해는 고구려 유민과 말갈인을 아우르며 성장해 선왕 때 해동성국이라 불렸습니다.' },
+      { id: 'bas_12', examNo: 12, examRound: '제70회 기본', level: 'basic', point: 2, era: 'goryeo', question: '후삼국을 통일한 고려 태조 왕건의 정책으로 옳은 것은?', choices: ['① 후손들에게 훈요 10조를 남기고 민족 융합 정책을 폈다.', '② 과거제를 처음 도입하여 신진 인재를 등용하였다.', '③ 12목에 지방관을 파견하였다.', '④ 노비안검법을 실시하여 양인을 해방하였다.', '⑤ 별무반을 편성하여 여진을 정벌하였다.'], answer: 0, explanation: '태조 왕건은 신라·후백제·발해 유민을 포용하고 후대 왕들이 지켜야 할 지침인 훈요 10조를 남겼습니다.' },
+      { id: 'bas_13', examNo: 13, examRound: '제70회 기본', level: 'basic', point: 3, era: 'goryeo', question: '다음 외교 담판을 통해 고려가 얻은 성과로 옳은 것은?', source: '서희가 거란 장수 소손녕에게 말하기를 “여진이 우리와 귀국 사이의 길을 막고 있으니, 여진을 쫓아내고 우리의 옛 땅을 돌려준다면 어찌 국교를 통하지 않겠소.”라고 하였다.', choices: ['① 압록강 동쪽의 강동 6주를 확보하였다.', '② 동북 9성을 축조하여 여진을 복속시켰다.', '③ 쌍성총관부를 공격하여 철령 이북을 수복하였다.', '④ 강화도로 천도하여 대몽 항전을 시작하였다.', '⑤ 개경으로 환도하고 삼별초를 해산하였다.'], answer: 0, explanation: '서희는 거란의 1차 침입 당시 외교 담판으로 강동 6주를 확보했습니다.' },
+      { id: 'bas_14', examNo: 14, examRound: '제70회 기본', level: 'basic', point: 2, era: 'goryeo', question: '고려 무신 정권 시기의 모습으로 옳지 않은 것은?', choices: ['① 정중부·이의방 등이 정변을 일으켜 문신을 제거하였다.', '② 최충헌이 교정도감을 설치하고 권력을 독점하였다.', '③ 공주 명학소에서 망이·망소이의 난이 일어났다.', '④ 만적이 개경에서 신분 해방을 도모하였다.', '⑤ 김부식이 삼국사기를 편찬하였다.'], answer: 4, explanation: '김부식의 삼국사기는 무신정변(1170) 이전인 인종 때(1145) 편찬되었습니다.' },
+      { id: 'bas_15', examNo: 15, examRound: '제70회 기본', level: 'basic', point: 2, era: 'goryeo', question: '고려 시대 대몽 항쟁 과정에서 있었던 사실로 옳은 것은?', choices: ['① 김윤후가 처인성 전투에서 몽골 장수 살리타를 사살하였다.', '② 강감찬이 귀주에서 거란군을 대파하였다.', '③ 을지문덕이 살수에서 수나라 군대를 물리쳤다.', '④ 이순신이 한산도 앞바다에서 왜군을 격파하였다.', '⑤ 양헌수가 정족산성에서 프랑스군을 물리쳤다.'], answer: 0, explanation: '처인성 전투와 충주성 전투의 승리는 대몽 항쟁기의 대표적 승전입니다.' },
+      { id: 'bas_16', examNo: 16, examRound: '제70회 기본', level: 'basic', point: 3, era: 'goryeo', question: '다음 개혁을 추진한 고려 국왕은?', source: '• 친원파 기철 등을 숙청하고 정동행성 이문소를 폐지하였다.\n• 신돈을 등용하여 전민변정도감을 설치하고 불법으로 빼앗긴 토지와 노비를 바로잡았다.', choices: ['① 공민왕', '② 광종', '③ 성종', '④ 태조', '⑤ 충선왕'], answer: 0, explanation: '공민왕은 원·명 교체기를 틈타 반원 자주 정책과 왕권 강화 개혁을 추진했습니다.' },
+      { id: 'bas_17', examNo: 17, examRound: '제70회 기본', level: 'basic', point: 1, era: 'goryeo', question: '고려 시대의 문화유산에 대한 설명으로 옳은 것은?', choices: ['① 귀족 문화의 발달 속에서 상감 기법을 활용한 청자가 제작되었다.', '② 백성들의 염원을 담아 백자 달항아리가 유행하였다.', '③ 불국사 삼층 석탑과 다보탑이 건립되었다.', '④ 신라 금관과 천마도가 제작되었다.', '⑤ 훈민정음 해례본이 간행되었다.'], answer: 0, explanation: '고려 시대에는 비색과 상감 기법이 어우러진 상감 청자가 발달했습니다.' },
+      { id: 'bas_18', examNo: 18, examRound: '제70회 기본', level: 'basic', point: 2, era: 'joseon', question: '조선 태조 이성계가 조선을 건국한 직후 추진한 정책으로 옳은 것은?', choices: ['① 수도를 개경에서 한양으로 옮겼다.', '② 훈민정음을 창제하여 반포하였다.', '③ 경국대전을 완성하여 반포하였다.', '④ 수원 화성을 축조하였다.', '⑤ 균역법을 시행하여 군포 부담을 줄였다.'], answer: 0, explanation: '태조 이성계는 1394년 한양으로 천도하고 경복궁과 종묘·사직을 건립했습니다.' },
+      { id: 'bas_19', examNo: 19, examRound: '제70회 기본', level: 'basic', point: 1, era: 'joseon', question: '세종 대왕 재위 시기에 제작된 과학 기구로 옳지 않은 것은?', choices: ['① 측우기', '② 앙부일구', '③ 자격루', '④ 혼천의', '⑤ 거중기'], answer: 4, explanation: '거중기는 정조 때 정약용이 수원 화성 축성을 위해 설계한 기구입니다.' },
+      { id: 'bas_20', examNo: 20, examRound: '제70회 기본', level: 'basic', point: 2, era: 'joseon', question: '조선 시대 성리학의 보급과 함께 지방 사림이 향촌 자치를 위해 조직한 자치 규약은?', choices: ['① 향약', '② 전시과', '③ 기인 제도', '④ 두레', '⑤ 계'], answer: 0, explanation: '향약은 상부상조와 미풍양속 장려를 목적으로 지방 사림의 향촌 지배력을 강화했습니다.' },
+      { id: 'bas_21', examNo: 21, examRound: '제70회 기본', level: 'basic', point: 2, era: 'joseon', question: '임진왜란 당시 조선이 승리할 수 있었던 원동력으로 옳지 않은 것은?', choices: ['① 이순신이 이끄는 수군의 제해권 장악', '② 곽재우·고경명 등 전국 각지 의병의 활약', '③ 명나라 지원군의 참전과 조·명 연합군의 평양성 탈환', '④ 별무반을 편성하여 여진족을 몰아낸 군사력', '⑤ 권율의 행주 대첩과 김시민의 진주 대첩 승리'], answer: 3, explanation: '별무반은 고려 숙종 때 윤관이 여진 정벌을 위해 편성한 부대입니다.' },
+      { id: 'bas_22', examNo: 22, examRound: '제70회 기본', level: 'basic', point: 2, era: 'joseon', question: '병자호란 이후 청나라에 대한 복수와 치욕을 씻기 위해 효종과 송시열 등이 추진한 정책은?', choices: ['① 북벌론', '② 북학론', '③ 중립 외교', '④ 사대교린', '⑤ 척화 주전론'], answer: 0, explanation: '효종은 어영청을 중심으로 군대를 양성하며 북벌을 준비했으나 실행에 옮기지는 못했습니다.' },
+      { id: 'bas_23', examNo: 23, examRound: '제70회 기본', level: 'basic', point: 3, era: 'joseon', question: '다음 제도가 시행된 이후 나타난 사회 변화로 옳은 것은?', source: '“집집마다 토산물을 바치던 공납을 토지 결수에 따라 쌀·무명·동전으로 내게 하니 백성들이 방납의 고통에서 벗어나게 되었다.”', choices: ['① 관청에 물품을 조달하는 공인이 등장하여 상업이 발달하였다.', '② 양반에게도 군포를 징수하는 호포제가 전국에 실시되었다.', '③ 노비안검법이 시행되어 양인의 수가 크게 늘었다.', '④ 상평통보의 유통이 금지되었다.', '⑤ 공명첩 발행이 전면 중단되었다.'], answer: 0, explanation: '대동법 실시로 공인이 등장하고 상품 화폐 경제가 크게 성장했습니다.' },
+      { id: 'bas_24', examNo: 24, examRound: '제70회 기본', level: 'basic', point: 2, era: 'joseon', question: '영조와 정조의 탕평 정치에 대한 설명으로 옳은 것은?', choices: ['① 붕당 간의 대립을 완화하고 왕권을 강화하려 하였다.', '② 외척 가문에 권력을 집중시켜 세도 정치를 열었다.', '③ 사림을 탄압하기 위해 4대 사화를 일으켰다.', '④ 비변사를 폐지하고 경복궁을 중건하였다.', '⑤ 척화비를 세워 서양 세력을 배척하였다.'], answer: 0, explanation: '영조와 정조는 탕평책을 통해 왕권을 강화하고 균역법·신해통공 등 민생 안정 정책을 펼쳤습니다.' },
+      { id: 'bas_25', examNo: 25, examRound: '제70회 기본', level: 'basic', point: 3, era: 'joseon', question: '다음 실학자에 대한 설명으로 옳은 것은?', source: '“목민심서를 저술하여 지방 수령이 지켜야 할 도리를 밝혔으며, 수원 화성 축성 시 거중기를 설계하여 공사 기간과 비용을 줄였다.”', choices: ['① 정약용', '② 박지원', '③ 유형원', '④ 김정호', '⑤ 허준'], answer: 0, explanation: '다산 정약용은 실학을 집대성한 학자로 목민심서·경세유표·흠흠신서 등을 저술했습니다.' },
+      { id: 'bas_26', examNo: 26, examRound: '제70회 기본', level: 'basic', point: 1, era: 'joseon', question: '조선 후기 서민 문화의 발달 모습으로 옳은 것은?', choices: ['① 한글 소설, 사설시조, 판소리, 탈춤 등이 크게 유행하였다.', '② 향가가 유행하여 삼국유사에 14수가 수록되었다.', '③ 경기체가와 고려 가요가 궁중 음악으로 발전하였다.', '④ 고려청자와 나전칠기가 귀족 사회에서 애호되었다.', '⑤ 훈민정음 창제 직후 용비어천가가 지어졌다.'], answer: 0, explanation: '조선 후기에는 서민 의식의 성장과 함께 한글 소설, 판소리, 탈춤, 민화 등이 크게 유행했습니다.' },
+      { id: 'bas_27', examNo: 27, examRound: '제70회 기본', level: 'basic', point: 2, era: 'joseon', question: '19세기 전반 세도 정치 시기의 사회 모습으로 옳은 것은?', choices: ['① 전정·군정·환곡의 삼정이 문란해져 농민 봉기가 잇따랐다.', '② 훈구와 사림이 조화를 이루며 왕권이 극대화되었다.', '③ 4군 6진이 개척되어 국경이 확정되었다.', '④ 집현전 학자들이 훈민정음을 연구하였다.', '⑤ 신해통공이 단행되어 자유 상업이 장려되었다.'], answer: 0, explanation: '세도 정치기에는 매관매직과 삼정의 문란으로 홍경래의 난과 임술 농민 봉기가 발생했습니다.' },
+      { id: 'bas_28', examNo: 28, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '흥선 대원군이 통상 수교 거부 정책을 추진하면서 전국 각지에 세운 비석은?', choices: ['① 척화비', '② 탕평비', '③ 백두산정계비', '④ 순수비', '⑤ 광개토 대왕릉비'], answer: 0, explanation: '흥선 대원군은 병인양요와 신미양요를 겪은 뒤 전국에 척화비를 세워 서양 세력과의 통상을 거부했습니다.' },
+      { id: 'bas_29', examNo: 29, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1876년 체결된 강화도 조약의 내용으로 옳은 것은?', choices: ['① 부산 외에 원산·인천의 개항과 일본인의 영사 재판권을 규정하였다.', '② 거중 조정과 관세 부과 조항을 명시하였다.', '③ 청나라 상인의 한양 도성 내 상행위를 허용하였다.', '④ 대한 제국의 외교권을 일본에 넘겼다.', '⑤ 영국의 거문도 철수를 약속받았다.'], answer: 0, explanation: '강화도 조약은 조선이 외국과 맺은 최초의 근대적 조약이자 불평등 조약입니다.' },
+      { id: 'bas_30', examNo: 30, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1884년 김옥균·박영효 등 급진 개화파가 청의 내정 간섭에서 벗어나 근대 국가를 건설하고자 일으킨 사건은?', choices: ['① 갑신정변', '② 임오군란', '③ 동학 농민 운동', '④ 을미사변', '⑤ 아관 파천'], answer: 0, explanation: '갑신정변은 근대 국가 수립을 지향한 최초의 정치 개혁 운동이었으나 3일 만에 실패했습니다.' },
+      { id: 'bas_31', examNo: 31, examRound: '제70회 기본', level: 'basic', point: 3, era: 'modern', question: '다음 사건의 전개 과정으로 옳은 것은?', source: '“고부 군수 조병갑의 횡포에 분노한 전봉준과 농민들이 사발통문을 작성하고 고부 관아를 점령하였다.”', choices: ['① 황토현 전투에서 관군을 격파하고 전주성을 점령하였다.', '② 헌의 6조를 결의하여 의회 설립을 추진하였다.', '③ 13도 창의군을 결성하여 서울 진공 작전을 펼쳤다.', '④ 순종의 인산일을 기해 만세 시위를 전개하였다.', '⑤ 광주 학생 항일 운동에 진상 조사단을 파견하였다.'], answer: 0, explanation: '1894년 동학 농민 운동은 반봉건·반외세 기치를 내걸고 전개되었습니다.' },
+      { id: 'bas_32', examNo: 32, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1894~1895년 추진된 갑오개혁의 내용으로 옳은 것은?', choices: ['① 신분제와 과거제를 폐지하고 조혼을 금지하였다.', '② 양전 사업을 실시하고 지계를 발급하였다.', '③ 경복궁을 중건하고 호포제를 실시하였다.', '④ 국채 보상 운동을 지원하였다.', '⑤ 대한민국 임시 헌법을 제정하였다.'], answer: 0, explanation: '갑오개혁은 근대적 사회 제도의 기틀을 마련했으나 일본의 간섭 속에서 추진되는 한계를 지녔습니다.' },
+      { id: 'bas_33', examNo: 33, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '서재필 등이 창립한 독립협회의 활동으로 옳은 것은?', choices: ['① 독립문을 건립하고 만민 공동회를 열어 자주 국권과 민권 운동을 펼쳤다.', '② 신흥무관학교를 설립하여 독립군 간부를 양성하였다.', '③ 조선 혁명 선언을 지침으로 의열 투쟁을 벌였다.', '④ 한국광복군을 창설하여 대일 선전 포고를 하였다.', '⑤ 조선 형평사를 조직하여 백정 차별 철폐를 외쳤다.'], answer: 0, explanation: '독립협회는 청의 사신을 맞이하던 영은문 자리에 독립문을 세우고 만민 공동회를 개최했습니다.' },
+      { id: 'bas_34', examNo: 34, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1907년 고종이 을사늑약의 부당함을 국제 사회에 알리기 위해 네덜란드 만국 평화 회의에 파견한 특사는?', choices: ['① 이준·이상설·이위종', '② 김구·윤봉길·이봉창', '③ 홍범도·김좌진·지청천', '④ 안창호·양기탁·신채호', '⑤ 김옥균·박영효·서광범'], answer: 0, explanation: '헤이그 특사 파견을 구실로 일제는 고종을 강제 퇴위시키고 한일 신협약(정미 7조약)을 체결했습니다.' },
+      { id: 'bas_35', examNo: 35, examRound: '제70회 기본', level: 'basic', point: 1, era: 'modern', question: '1910년대 일제의 식민 통치 방식에 대한 설명으로 옳은 것은?', choices: ['① 헌병 경찰 제도를 운영하며 무단 통치를 실시하였다.', '② 보통 경찰제를 도입하고 한글 신문 발행을 일부 허용하였다.', '③ 지원병제와 징병제를 실시하여 인력을 수탈하였다.', '④ 황국 신민 서사 암송을 강요하였다.', '⑤ 창씨개명을 강제하였다.'], answer: 0, explanation: '1910년대는 헌병 경찰 통치와 토지 조사 사업, 회사령 등으로 대표되는 무단 통치기입니다.' },
+      { id: 'bas_36', examNo: 36, examRound: '제70회 기본', level: 'basic', point: 3, era: 'modern', question: '다음 민족 운동이 끼친 영향으로 옳은 것은?', source: '“기미년 3월 1일 정오, 민족 대표 33인이 태화관에서 독립 선언식을 가졌고, 탑골 공원에 모인 학생과 시민들이 대한 독립 만세를 외치며 시위를 벌였다.”', choices: ['① 대한민국 임시 정부가 수립되는 계기가 되었다.', '② 일제가 헌병 경찰 제도를 더욱 강화하였다.', '③ 대한 제국이 수립되었다.', '④ 강화도 조약이 체결되었다.', '⑤ 4·19 혁명이 일어났다.'], answer: 0, explanation: '3·1 운동은 거족적 항일 운동으로 일제의 통치 방식을 문화 통치로 바꾸게 했고, 대한민국 임시 정부 수립으로 이어졌습니다.' },
+      { id: 'bas_37', examNo: 37, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1920년 홍범도의 대한독립군과 김좌진의 북로군정서 등이 일본군을 대파한 독립 전쟁의 승전은?', choices: ['① 봉오동 전투와 청산리 대첩', '② 한산도 대첩과 행주 대첩', '③ 귀주 대첩과 살수 대첩', '④ 인천 상륙 작전', '⑤ 정족산성 전투'], answer: 0, explanation: '1920년 봉오동과 청산리의 대승은 만주 독립군의 항일 무장 투쟁 역량을 보여주었습니다.' },
+      { id: 'bas_38', examNo: 38, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1926년 순종의 인산일(장례일)을 기해 학생들과 사회주의·민족주의 세력이 준비하여 일으킨 만세 운동은?', choices: ['① 6·10 만세 운동', '② 광주 학생 항일 운동', '③ 물산 장려 운동', '④ 브나로드 운동', '⑤ 암태도 소작 쟁의'], answer: 0, explanation: '6·10 만세 운동은 민족주의 계열과 사회주의 계열이 연대하는 계기가 되어 신간회 창립에 영향을 주었습니다.' },
+      { id: 'bas_39', examNo: 39, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1930년대 동아일보가 주도하여 방학 기간 학생들이 농촌에 내려가 한글과 산수를 가르친 문맹 퇴치 운동은?', choices: ['① 브나로드 운동', '② 국채 보상 운동', '③ 새마을 운동', '④ 금 모으기 운동', '⑤ 형평 운동'], answer: 0, explanation: '브나로드(민중 속으로) 운동과 조선일보의 문자 보급 운동은 농촌 계몽과 문맹 퇴치에 기여했습니다.' },
+      { id: 'bas_40', examNo: 40, examRound: '제70회 기본', level: 'basic', point: 3, era: 'modern', question: '다음 의거를 단행한 독립운동가는?', source: '“1932년 1월 도쿄 경시청 앞에서 일왕 히로히토의 마차를 향해 수류탄을 투척하였으며, 한인 애국단 단원으로 활동하였다.”', choices: ['① 이봉창', '② 윤봉길', '③ 안중근', '④ 강우규', '⑤ 나석주'], answer: 0, explanation: '이봉창 의사의 도쿄 의거와 윤봉길 의사의 상하이 훙커우 공원 의거는 한인 애국단의 대표적 의거입니다.' },
+      { id: 'bas_41', examNo: 41, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1943년 미국·영국·중국 정상이 모여 한국의 독립을 최초로 국제적으로 약속한 회담은?', choices: ['① 카이로 회담', '② 제네바 회담', '③ 얄타 회담', '④ 파리 강화 회의', '⑤ 만국 평화 회의'], answer: 0, explanation: '카이로 선언에서는 “적당한 시기에 한국을 독립시킬 것”을 결의했습니다.' },
+      { id: 'bas_42', examNo: 42, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1948년 4월 3일 남한 단독 선거 반대와 통일 정부 수립을 외치며 시작되었으나 국가 공권력의 무리한 진압으로 수많은 주민이 희생된 사건은?', choices: ['① 제주 4·3 사건', '② 여수·순천 10·19 사건', '③ 4·19 혁명', '④ 부마 민주 항쟁', '⑤ 5·18 민주화 운동'], answer: 0, explanation: '제주 4·3 사건은 특별법 제정을 통해 진상 규명과 희생자 명예 회복이 이루어졌습니다.' },
+      { id: 'bas_43', examNo: 43, examRound: '제70회 기본', level: 'basic', point: 1, era: 'modern', question: '1950년 6·25 전쟁 중 맥아더 장군이 지휘하여 전세를 역전시키고 서울을 수복하는 계기가 된 작전은?', choices: ['① 인천 상륙 작전', '② 청산리 대첩', '③ 국내 진공 작전', '④ 서울 진공 작전', '⑤ 귀주 대첩'], answer: 0, explanation: '1950년 9월 15일 인천 상륙 작전 성공으로 국군과 유엔군은 북진을 개시했습니다.' },
+      { id: 'bas_44', examNo: 44, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1960년 3·15 부정 선거에 항거하여 마산에서 시위 도중 최루탄에 맞아 숨진 채 발견되어 4·19 혁명의 도화선이 된 학생은?', choices: ['① 김주열', '② 전태일', '③ 박종철', '④ 이한열', '⑤ 윤봉길'], answer: 0, explanation: '마산 앞바다에서 발견된 김주열 학생의 시신은 전국적인 시위 확산의 기폭제가 되었습니다.' },
+      { id: 'bas_45', examNo: 45, examRound: '제70회 기본', level: 'basic', point: 2, era: 'modern', question: '1970년대 농촌 근대화와 소득 증대를 목표로 “근면·자조·협동” 정신을 강조하며 추진된 운동은?', choices: ['① 새마을 운동', '② 브나로드 운동', '③ 물산 장려 운동', '④ 국채 보상 운동', '⑤ 금 모으기 운동'], answer: 0, explanation: '새마을 운동은 농촌 환경 개선에 기여했으나 유신 체제 유지에 활용된 측면도 있습니다.' },
+      { id: 'bas_46', examNo: 46, examRound: '제70회 기본', level: 'basic', point: 3, era: 'modern', question: '다음 민주화 운동에 대한 설명으로 옳은 것은?', source: '“1980년 5월 전두환 등 신군부 세력의 비상계엄 전국 확대와 무력 진압에 맞서 광주 시민들이 시민군을 조직하고 계엄군에 항쟁하였다.”', choices: ['① 5·18 민주화 운동으로 기록물이 유네스코 세계 기록 유산에 등재되었다.', '② 이승만 대통령이 하야하는 결과를 가져왔다.', '③ 6·29 민주화 선언이 발표되는 직접적 계기가 되었다.', '④ 장면 내각이 출범하였다.', '⑤ 사사오입 개헌이 철회되었다.'], answer: 0, explanation: '5·18 민주화 운동은 1980년대 이후 한국 민주화 운동의 정신적 토대가 되었습니다.' },
+      { id: 'bas_47', examNo: 47, examRound: '제70회 기본', level: 'basic', point: 1, era: 'modern', question: '1987년 6월 민주 항쟁이 일어나게 된 배경으로 옳은 것은?', choices: ['① 박종철 고문치사 사건 은폐와 4·13 호헌 조치 발표', '② 3·15 부정 선거와 마산 시위 진압', '③ 10월 유신 헌법 선포', '④ 한일 협정 반대 시위', '⑤ 사사오입 개헌 통과'], answer: 0, explanation: '전두환 정부의 4·13 호헌 조치와 박종철 고문치사 사건 폭로, 이한열 학생 피격 사건으로 6월 민주 항쟁이 폭발했습니다.' },
+      { id: 'bas_48', examNo: 48, examRound: '제70회 기본', level: 'basic', point: 1, era: 'modern', question: '1993년 출범한 김영삼 문민정부가 실시한 주요 개혁 정책은?', choices: ['① 금융 실명제 전면 실시와 지방 자치제 전면 시행', '② 유신 헌법 제정', '③ 남북 기본 합의서 채택', '④ 6·15 남북 공동 선언 발표', '⑤ 경부 고속 국도 개통'], answer: 0, explanation: '김영삼 정부는 금융 실명제, 공직자 재산 등록제, 지방 자치제 전면 실시 등을 단행했습니다.' },
+      { id: 'bas_49', examNo: 49, examRound: '제70회 기본', level: 'basic', point: 1, era: 'modern', question: '1985년 분단 이후 최초로 남북한이 서울과 평양을 오가며 진행한 교류 행사는?', choices: ['① 이산가족 고향 방문단 및 예술 공연단 교환', '② 개성 공단 착공식', '③ 금강산 육로 관광 개시', '④ 경의선 철도 연결', '⑤ 판문점 남북 정상 회담'], answer: 0, explanation: '전두환 정부 시기인 1985년 분단 이후 처음으로 이산가족 고향 방문단 교환이 성사되었습니다.' },
+      { id: 'bas_50', examNo: 50, examRound: '제70회 기본', level: 'basic', point: 1, era: 'modern', question: '2007년 노무현 대통령과 김정일 국방위원장이 평양에서 제2차 남북 정상 회담을 열고 서해 평화 협력 특별 지대 설치 등을 합의한 선언은?', choices: ['① 10·4 남북 공동 선언', '② 7·4 남북 공동 성명', '③ 6·15 남북 공동 선언', '④ 남북 기본 합의서', '⑤ 한반도 비핵화 공동 선언'], answer: 0, explanation: '10·4 남북 공동 선언은 6·15 선언을 계승하여 남북 경제 협력과 평화 정착 방안을 구체화했습니다.' }
+    ];
+
+    /* ==========================================================================
+       [전역 게임 상태 & 사운드 엔진]
+       ========================================================================== */
+    let soundEnabled = true;
+    let audioCtx = null;
+
+    // 8비트 아케이드 효과음 합성기 (Web Audio API)
+    function playTone(freq, type = 'square', duration = 0.12, delay = 0) {
+      if (!soundEnabled) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + duration);
+
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + duration);
+      } catch (e) { /* 오디오 권한 미허용 환경 무시 */ }
+    }
+
+    function sfxCoin() { playTone(987.77, 'square', 0.08, 0); playTone(1318.51, 'square', 0.25, 0.08); }
+    function sfxClick() { playTone(520, 'square', 0.06, 0); }
+    function sfxCorrect() { playTone(587.33, 'square', 0.09, 0); playTone(880, 'square', 0.18, 0.09); }
+    function sfxWrong() { playTone(200, 'sawtooth', 0.15, 0); playTone(140, 'sawtooth', 0.25, 0.14); }
+    function sfxClear() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, idx) => playTone(f, 'square', 0.14, idx * 0.11));
+    }
+
+    function toggleSound() {
+      soundEnabled = !soundEnabled;
+      const btn = document.getElementById('btn-sound-toggle');
+      btn.textContent = soundEnabled ? '🔊 BGM/FX ON' : '🔇 MUTE';
+      if (soundEnabled) sfxClick();
+    }
+
+    // 로컬스토리지 키
+    const STORAGE_WRONG_KEY = 'khistory_arcade_wrong_v1';
+    const STORAGE_RANK_KEY = 'khistory_arcade_rank_v1';
+    const STORAGE_RECENT_KEY = 'khistory_arcade_recent_v1';
+
+    // 진행 세션 상태
+    let currentSession = {
+      mode: 'arcade', // 'arcade' | 'review' | 'exam'
+      level: 'basic',
+      era: 'all',
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      combo: 0,
+      correctCount: 0,
+      userAnswers: {}, // 실전 모의고사용: { index: choiceIndex }
+      eraStats: {
+        ancient: { label: '선사~삼국', total: 0, correct: 0 },
+        goryeo: { label: '남북국~고려', total: 0, correct: 0 },
+        joseon: { label: '조선', total: 0, correct: 0 },
+        modern: { label: '근현대사', total: 0, correct: 0 }
+      },
+      weakPoints3Pt: { total: 0, correct: 0 },
+      sessionWrongIds: [],
+      timerInterval: null,
+      remainingSeconds: 0,
+      achievedGradeText: ''
+    };
+
+    /* ==========================================================================
+       [유틸리티 & 로컬스토리지 관리]
+       ========================================================================== */
+    function getWrongIds() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_WRONG_KEY)) || [];
+      } catch { return []; }
+    }
+
+    function getRecentIds() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_RECENT_KEY)) || [];
+      } catch { return []; }
+    }
+
+    function recordRecentIds(newIds) {
+      const prev = getRecentIds();
+      const merged = [...newIds, ...prev.filter(id => !newIds.includes(id))].slice(0, 80);
+      localStorage.setItem(STORAGE_RECENT_KEY, JSON.stringify(merged));
+    }
+
+    /* ==========================================================================
+       [엄격한 주제·문항 중복 방지 및 O/X 50:50 균형 출제 엔진]
+       - 1세트 내에 동일한 id 또는 동일한 topicKey(역사 사건·인물·제도)가 절대 2번 이상 포함되지 않도록 보장
+       - OX 퀴즈 문항 추출 시 정답이 'O'인 문항과 'X'인 문항이 편중되지 않고 50:50 비율로 번갈아 추출되도록 밸런싱
+       - 직전 판에 풀었던 문항은 후순위로 배치하여 매 판 새로운 문제 경험 제공
+       ========================================================================== */
+    function selectUniqueQuestions(primaryPool, fallbackPool, targetCount) {
+      const recentIds = new Set(getRecentIds());
+
+      // 직전 플레이에서 풀지 않은 문항을 우선 배치하고, 각 그룹 내부는 무작위 셔플
+      const sortUnseenFirst = (arr) => {
+        const unseen = shuffleArray(arr.filter(q => !recentIds.has(q.id)));
+        const seen = shuffleArray(arr.filter(q => recentIds.has(q.id)));
+        return [...unseen, ...seen];
+      };
+
+      // OX 문항의 O/X 정답을 50:50 비율로 번갈아 배열하여 한쪽 정답(O 또는 X)이 몰리지 않게 구성
+      const balanceOxOrder = (arr) => {
+        const oxO = sortUnseenFirst(arr.filter(q => q.type === 'ox' && q.answer === 'O'));
+        const oxX = sortUnseenFirst(arr.filter(q => q.type === 'ox' && q.answer === 'X'));
+        const nonOx = sortUnseenFirst(arr.filter(q => q.type !== 'ox'));
+
+        // 시작을 O 또는 X 중 무작위로 선택해 교차 배치
+        const balancedOx = [];
+        const startWithO = Math.random() < 0.5;
+        const maxLen = Math.max(oxO.length, oxX.length);
+        for (let i = 0; i < maxLen; i++) {
+          if (startWithO) {
+            if (i < oxO.length) balancedOx.push(oxO[i]);
+            if (i < oxX.length) balancedOx.push(oxX[i]);
+          } else {
+            if (i < oxX.length) balancedOx.push(oxX[i]);
+            if (i < oxO.length) balancedOx.push(oxO[i]);
+          }
+        }
+
+        // OX 문항과 객관식/단답형 문항을 비율에 맞게 라운드 로빈으로 섞어 추출
+        const merged = [];
+        let oIdx = 0;
+        let nIdx = 0;
+        while (oIdx < balancedOx.length || nIdx < nonOx.length) {
+          if (oIdx < balancedOx.length) merged.push(balancedOx[oIdx++]);
+          if (nIdx < nonOx.length) merged.push(nonOx[nIdx++]);
+          if (nIdx < nonOx.length) merged.push(nonOx[nIdx++]);
+        }
+        return merged;
+      };
+
+      const selected = [];
+      const usedIds = new Set();
+      const usedTopics = new Set();
+
+      const tryAddFrom = (pool) => {
+        const ordered = balanceOxOrder(pool);
+        for (const q of ordered) {
+          if (selected.length >= targetCount) break;
+          const topic = q.topicKey || q.id;
+          if (!usedIds.has(q.id) && !usedTopics.has(topic)) {
+            usedIds.add(q.id);
+            usedTopics.add(topic);
+            selected.push(q);
+          }
+        }
+      };
+
+      // 1순위: 사용자가 선택한 조건(급수·시대)에 정확히 일치하는 풀에서 추출
+      tryAddFrom(primaryPool);
+
+      // 2순위: 단일 시대 선택 등으로 고유 주제 수가 25개 미만일 경우, 보조 풀에서 겹치지 않는 다른 시대 주제로 보충
+      if (selected.length < targetCount && fallbackPool && fallbackPool.length > 0) {
+        tryAddFrom(fallbackPool);
+      }
+
+      recordRecentIds(selected.map(q => q.id));
+      return shuffleArray(selected);
+    }
+
+    function saveWrongId(qId) {
+      const list = getWrongIds();
+      if (!list.includes(qId)) {
+        list.push(qId);
+        localStorage.setItem(STORAGE_WRONG_KEY, JSON.stringify(list));
+      }
+      updateWrongCountBadge();
+    }
+
+    function removeWrongId(qId) {
+      const list = getWrongIds().filter(id => id !== qId);
+      localStorage.setItem(STORAGE_WRONG_KEY, JSON.stringify(list));
+      updateWrongCountBadge();
+    }
+
+    function updateWrongCountBadge() {
+      const count = getWrongIds().length;
+      document.getElementById('wrong-count-badge').textContent = `${count}문항`;
+    }
+
+    function selectPill(groupId, clickedBtn, activeClass = 'active') {
+      sfxClick();
+      const group = document.getElementById(groupId);
+      group.querySelectorAll('.pill-btn').forEach(b => {
+        b.classList.remove('active', 'active-pink', 'active-yellow');
+      });
+      clickedBtn.classList.add(activeClass);
+    }
+
+    function getSelectedPillVal(groupId) {
+      const active = document.getElementById(groupId).querySelector('.active, .active-pink, .active-yellow');
+      return active ? active.dataset.val : null;
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+      document.getElementById(screenId).classList.add('active');
+    }
+
+    function showModal(title, msg, buttons) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-msg').innerHTML = msg;
+      const actionBox = document.getElementById('modal-actions');
+      actionBox.innerHTML = '';
+      buttons.forEach(btn => {
+        const el = document.createElement('button');
+        el.className = `btn-pixel ${btn.cls || 'btn-mint'}`;
+        el.textContent = btn.text;
+        el.onclick = () => {
+          closeModal();
+          if (btn.onClick) btn.onClick();
+        };
+        actionBox.appendChild(el);
+      });
+      document.getElementById('custom-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.remove('open');
+    }
+
+    function confirmGoHome() {
+      sfxClick();
+      const activeScreen = document.querySelector('.screen.active').id;
+      if (activeScreen === 'screen-arcade' || activeScreen === 'screen-exam') {
+        showModal('게임 중단 확인', '진행 중인 퀴즈를 종료하고 메인 화면으로 돌아갈까요?', [
+          { text: '계속 풀기', cls: 'btn-dark' },
+          { text: '메인으로 이동', cls: 'btn-pink', onClick: goHome }
+        ]);
+      } else {
+        goHome();
+      }
+    }
+
+    function goHome() {
+      if (currentSession.timerInterval) clearInterval(currentSession.timerInterval);
+      updateWrongCountBadge();
+      showScreen('screen-home');
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function eraCodeToLabel(era) {
+      const map = { ancient: '선사~삼국', goryeo: '남북국~고려', joseon: '조선', modern: '근현대사' };
+      return map[era] || '종합';
+    }
+
+    function resetEraStats() {
+      return {
+        ancient: { label: '선사~삼국', total: 0, correct: 0 },
+        goryeo: { label: '남북국~고려', total: 0, correct: 0 },
+        joseon: { label: '조선', total: 0, correct: 0 },
+        modern: { label: '근현대사', total: 0, correct: 0 }
+      };
+    }
+
+    /* ==========================================================================
+       [모드 1] 아케이드 혼합 모드 (25문항) & [모드 3] 오답 복습 모드
+       ========================================================================== */
+    function startArcadeMode() {
+      sfxCoin();
+      const level = getSelectedPillVal('arcade-level-pills');
+      const era = getSelectedPillVal('arcade-era-pills');
+
+      // 1차 필터: 선택한 급수와 시대에 맞는 문제
+      const primaryPool = ARCADE_QUESTION_DB.filter(q => {
+        const levelMatch = level === 'basic' ? q.level === 'basic' : true;
+        const eraMatch = era === 'all' ? true : q.era === era;
+        return levelMatch && eraMatch;
+      });
+
+      // 2차 보조 풀: 단일 시대 선택 시 고유 주제가 16개이므로, 나머지 9문항도 절대 겹치지 않는 다른 시대 주제로 보충
+      const levelMatchedPool = ARCADE_QUESTION_DB.filter(q => (level === 'basic' ? q.level === 'basic' : true));
+      const fallbackPool = [...levelMatchedPool, ...ARCADE_QUESTION_DB];
+
+      // 엄격한 중복 방지 엔진으로 25문항 추출 (id 및 topicKey 100% 고유 보장)
+      const selected = selectUniqueQuestions(primaryPool, fallbackPool, 25);
+
+      currentSession = {
+        mode: 'arcade',
+        level,
+        era,
+        questions: selected,
+        currentIndex: 0,
+        score: 0,
+        combo: 0,
+        correctCount: 0,
+        userAnswers: {},
+        eraStats: resetEraStats(),
+        weakPoints3Pt: { total: 0, correct: 0 },
+        sessionWrongIds: [],
+        timerInterval: null,
+        remainingSeconds: 0,
+        achievedGradeText: ''
+      };
+
+      const levelName = level === 'basic' ? '기본(4~6급)' : '심화(1~3급)';
+      const eraName = era === 'all' ? '전 범위' : eraCodeToLabel(era);
+      const extraNote = (era !== 'all' && primaryPool.length < 25) ? ` (+종합 보충)` : '';
+      document.getElementById('arc-mode-label').textContent = `${levelName} • ${eraName}${extraNote}`;
+
+      showScreen('screen-arcade');
+      renderArcadeQuestion();
+    }
+
+    function startWrongReviewMode() {
+      sfxClick();
+      const wrongIds = getWrongIds();
+      if (wrongIds.length === 0) {
+        showModal('오답 노트 비어 있음', '현재 저장된 오답 문항이 없습니다! 아케이드나 실전 모의고사를 먼저 플레이해 보세요.', [
+          { text: '확인', cls: 'btn-mint' }
+        ]);
+        return;
+      }
+
+      const allPool = [...ARCADE_QUESTION_DB, ...OFFICIAL_EXAM_DB];
+      const reviewQuestions = shuffleArray(allPool.filter(q => wrongIds.includes(q.id)));
+
+      if (reviewQuestions.length === 0) {
+        localStorage.removeItem(STORAGE_WRONG_KEY);
+        updateWrongCountBadge();
+        return;
+      }
+
+      currentSession = {
+        mode: 'review',
+        level: 'mixed',
+        era: 'all',
+        questions: reviewQuestions,
+        currentIndex: 0,
+        score: 0,
+        combo: 0,
+        correctCount: 0,
+        userAnswers: {},
+        eraStats: resetEraStats(),
+        weakPoints3Pt: { total: 0, correct: 0 },
+        sessionWrongIds: [],
+        timerInterval: null,
+        remainingSeconds: 0,
+        achievedGradeText: ''
+      };
+
+      document.getElementById('arc-mode-label').textContent = `🩹 오답 집중 복습 (${reviewQuestions.length}문항)`;
+      showScreen('screen-arcade');
+      renderArcadeQuestion();
+    }
+
+    function renderArcadeQuestion() {
+      const q = currentSession.questions[currentSession.currentIndex];
+      const total = currentSession.questions.length;
+      const idx = currentSession.currentIndex;
+
+      document.getElementById('arc-progress-text').textContent = `${idx + 1} / ${total}`;
+      document.getElementById('arc-score-text').textContent = currentSession.score;
+      document.getElementById('arc-progress-bar').style.width = `${((idx) / total) * 100}%`;
+
+      const comboBadge = document.getElementById('arc-combo-badge');
+      if (currentSession.combo >= 2) {
+        comboBadge.style.display = 'inline-block';
+        comboBadge.textContent = `COMBO x${currentSession.combo}`;
+      } else {
+        comboBadge.style.display = 'none';
+      }
+
+      // 문제 유형 뱃지
+      const typeMap = { ox: '⭕❌ OX 퀴즈', choice: '🔢 객관식 퀴즈', short: '✍️ 단답형 퀴즈' };
+      const qType = q.type || 'choice'; // 공식 기출 오답일 경우 5지선다 객관식으로 렌더링
+      document.getElementById('arc-q-type').textContent = typeMap[qType] || '🔢 객관식';
+      document.getElementById('arc-q-era').textContent = eraCodeToLabel(q.era);
+      document.getElementById('arc-q-level').textContent = q.level === 'basic' ? '기본' : '심화';
+      document.getElementById('arc-q-text').textContent = q.question;
+
+      // 공식 기출 사료가 포함된 오답 복습일 경우 사료 박스 표시
+      const sourceCont = document.getElementById('arc-source-container');
+      if (q.source) {
+        sourceCont.innerHTML = `<div class="source-box"><span class="source-box-label">기출 사료</span><div>${q.source}</div></div>`;
+      } else {
+        sourceCont.innerHTML = '';
+      }
+
+      // 피드백 숨기기
+      const fb = document.getElementById('arc-feedback');
+      fb.style.display = 'none';
+      fb.className = 'feedback-panel';
+
+      const ansArea = document.getElementById('arc-answer-area');
+      ansArea.innerHTML = '';
+
+      if (qType === 'ox') {
+        ansArea.innerHTML = `
+          <div class="ox-grid">
+            <button class="ox-btn o" onclick="submitArcadeAnswer('O')">O</button>
+            <button class="ox-btn x" onclick="submitArcadeAnswer('X')">X</button>
+          </div>
+        `;
+      } else if (qType === 'short') {
+        ansArea.innerHTML = `
+          <div class="short-answer-wrap">
+            <input id="arc-short-input" class="retro-input" type="text" placeholder="정답 단어를 입력하세요 (예: 태학)" onkeydown="if(event.key==='Enter') submitArcadeShort()" />
+            <button class="btn-pixel btn-mint" onclick="submitArcadeShort()">정답 제출</button>
+          </div>
+        `;
+        setTimeout(() => document.getElementById('arc-short-input')?.focus(), 50);
+      } else {
+        const list = document.createElement('div');
+        list.className = 'choices-list';
+        q.choices.forEach((choiceText, cIdx) => {
+          const btn = document.createElement('button');
+          btn.className = 'choice-btn';
+          btn.textContent = choiceText;
+          btn.onclick = () => submitArcadeAnswer(cIdx);
+          list.appendChild(btn);
+        });
+        ansArea.appendChild(list);
+      }
+    }
+
+    function submitArcadeShort() {
+      const input = document.getElementById('arc-short-input');
+      if (!input || !input.value.trim()) return;
+      submitArcadeAnswer(input.value.trim());
+    }
+
+    function submitArcadeAnswer(userVal) {
+      const fb = document.getElementById('arc-feedback');
+      if (fb.style.display === 'block') return; // 중복 제출 방지
+
+      const q = currentSession.questions[currentSession.currentIndex];
+      const qType = q.type || 'choice';
+      let isCorrect = false;
+      let correctAnswerDisplay = '';
+
+      if (qType === 'ox') {
+        isCorrect = userVal === q.answer;
+        correctAnswerDisplay = q.answer;
+      } else if (qType === 'short') {
+        const normUser = String(userVal).replace(/\s+/g, '').toLowerCase();
+        const normAns = String(q.answer).replace(/\s+/g, '').toLowerCase();
+        const aliases = (q.aliases || []).map(a => a.replace(/\s+/g, '').toLowerCase());
+        isCorrect = normUser === normAns || aliases.includes(normUser);
+        correctAnswerDisplay = q.answer;
+      } else {
+        isCorrect = Number(userVal) === Number(q.answer);
+        correctAnswerDisplay = q.choices[q.answer];
+      }
+
+      // 시대별 통계 기록
+      if (currentSession.eraStats[q.era]) {
+        currentSession.eraStats[q.era].total += 1;
+        if (isCorrect) currentSession.eraStats[q.era].correct += 1;
+      }
+
+      const card = document.getElementById('arc-question-card');
+      const fbTitle = document.getElementById('arc-feedback-title');
+      const fbDesc = document.getElementById('arc-feedback-desc');
+
+      if (isCorrect) {
+        sfxCorrect();
+        currentSession.combo += 1;
+        currentSession.correctCount += 1;
+        const bonus = currentSession.combo >= 2 ? (currentSession.combo - 1) * 20 : 0;
+        currentSession.score += (100 + bonus);
+
+        fb.classList.add('correct');
+        fbTitle.innerHTML = `✨ CLEAR! 정답입니다! ${bonus > 0 ? `<span style="color:var(--yellow);">(콤보 보너스 +${bonus})</span>` : ''}`;
+
+        // 오답 복습 모드에서 맞혔다면 오답 노트에서 졸업!
+        if (currentSession.mode === 'review') {
+          removeWrongId(q.id);
+          fbTitle.innerHTML += ` <span class="tag" style="background:var(--mint); color:#0f172a;">오답 노트 졸업!</span>`;
+        }
+      } else {
+        sfxWrong();
+        currentSession.combo = 0;
+        saveWrongId(q.id);
+        if (!currentSession.sessionWrongIds.includes(q.id)) {
+          currentSession.sessionWrongIds.push(q.id);
+        }
+
+        card.classList.remove('shake');
+        void card.offsetWidth;
+        card.classList.add('shake');
+
+        fb.classList.add('wrong');
+        fbTitle.innerHTML = `💥 MISS! 오답입니다. (정답: <span style="color:var(--yellow);">${correctAnswerDisplay}</span>)`;
+      }
+
+      document.getElementById('arc-score-text').textContent = currentSession.score;
+      fbDesc.textContent = q.explanation;
+      fb.style.display = 'block';
+
+      const nextBtn = document.getElementById('btn-arc-next');
+      nextBtn.textContent = currentSession.currentIndex + 1 >= currentSession.questions.length ? '결과 확인하기 🏆' : '다음 문제 ▶';
+    }
+
+    function nextArcadeQuestion() {
+      sfxClick();
+      currentSession.currentIndex += 1;
+      if (currentSession.currentIndex >= currentSession.questions.length) {
+        finishArcadeOrReview();
+      } else {
+        renderArcadeQuestion();
+      }
+    }
+
+    function finishArcadeOrReview() {
+      sfxClear();
+      document.getElementById('arc-progress-bar').style.width = '100%';
+      const total = currentSession.questions.length;
+      const pct = Math.round((currentSession.correctCount / total) * 100);
+
+      document.getElementById('res-mode-badge').textContent = currentSession.mode === 'review' ? 'REVIEW COMPLETE!' : 'ARCADE CLEAR!';
+      document.getElementById('res-headline').textContent = currentSession.mode === 'review' ? '오답 복습 완료!' : '아케이드 25문항 도전 완료!';
+      document.getElementById('res-grade-section').style.display = 'none';
+      document.getElementById('res-score').textContent = `${currentSession.score} PTS (${pct}%)`;
+      document.getElementById('res-correct-count').textContent = `${currentSession.correctCount} / ${total}`;
+
+      // 랭킹 등록은 아케이드 25문항 완료 시 노출
+      document.getElementById('res-ranking-register').style.display = currentSession.mode === 'arcade' ? 'flex' : 'none';
+      document.getElementById('btn-retry-wrong-now').style.display = getWrongIds().length > 0 ? 'inline-flex' : 'none';
+
+      renderWeaknessAnalysis(false, pct);
+      showScreen('screen-result');
+    }
+
+    /* ==========================================================================
+       [모드 2] 실전 모의고사 (50문항 · 5지선다 · 오직 공식 기출 전용)
+       - 심화(50제, 1~50번 시대순, 1점 10개+2점 30개+3점 10개 = 정확히 100점)
+       - 기본(50제, 1~50번 시대순, 1점 10개+2점 30개+3점 10개 = 정확히 100점)
+       ========================================================================== */
+    function startOfficialExamMode() {
+      sfxCoin();
+      const level = getSelectedPillVal('exam-level-pills'); // 'advanced' | 'basic'
+      const timerOpt = getSelectedPillVal('exam-timer-pills'); // 'on' | 'off'
+
+      // 선택한 급수(심화/기본)에 해당하는 공식 기출 50문항 세트를 실제 시험처럼 1번~50번 순서대로 로드
+      const exact50 = OFFICIAL_EXAM_DB
+        .filter(q => q.level === level)
+        .sort((a, b) => (a.examNo || 0) - (b.examNo || 0))
+        .slice(0, 50);
+
+      const examSet = exact50.map((item, idx) => ({
+        ...item,
+        examPoint: item.point || 2,
+        displayNum: idx + 1
+      }));
+
+      const durationSec = level === 'advanced' ? 80 * 60 : 70 * 60; // 심화 80분, 기본 70분
+
+      currentSession = {
+        mode: 'exam',
+        level,
+        era: 'all',
+        questions: examSet,
+        currentIndex: 0,
+        score: 0,
+        combo: 0,
+        correctCount: 0,
+        userAnswers: {},
+        eraStats: resetEraStats(),
+        weakPoints3Pt: { total: 0, correct: 0 },
+        sessionWrongIds: [],
+        timerInterval: null,
+        remainingSeconds: durationSec,
+        achievedGradeText: ''
+      };
+
+      const levelTitle = level === 'advanced' ? '심화 (1·2·3급)' : '기본 (4·5·6급)';
+      document.getElementById('exam-badge-title').textContent = `공식 기출 실전 모의고사 • ${levelTitle}`;
+      document.getElementById('omr-drawer').classList.remove('open');
+
+      // 타이머 설정
+      const timerEl = document.getElementById('exam-timer-display');
+      if (timerOpt === 'on') {
+        timerEl.style.display = 'inline';
+        updateExamTimerText();
+        currentSession.timerInterval = setInterval(() => {
+          currentSession.remainingSeconds -= 1;
+          updateExamTimerText();
+          if (currentSession.remainingSeconds <= 0) {
+            clearInterval(currentSession.timerInterval);
+            gradeOfficialExam();
+          }
+        }, 1000);
+      } else {
+        timerEl.style.display = 'none';
+      }
+
+      showScreen('screen-exam');
+      renderExamQuestion();
+    }
+
+    function updateExamTimerText() {
+      const m = Math.floor(currentSession.remainingSeconds / 60);
+      const s = currentSession.remainingSeconds % 60;
+      document.getElementById('exam-timer-display').textContent = `⏱ ${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function renderExamQuestion() {
+      const q = currentSession.questions[currentSession.currentIndex];
+      const idx = currentSession.currentIndex;
+
+      document.getElementById('exam-q-counter').textContent = `${idx + 1} / 50번`;
+      document.getElementById('exam-q-source-tag').textContent = q.examRound || '한능검 공식 기출';
+      document.getElementById('exam-q-point-tag').textContent = `배점 ${q.examPoint}점`;
+      document.getElementById('exam-q-era-tag').textContent = eraCodeToLabel(q.era);
+      document.getElementById('exam-q-text').textContent = `${idx + 1}. ${q.question}`;
+
+      const srcBox = document.getElementById('exam-source-box');
+      if (q.source) {
+        srcBox.style.display = 'block';
+        document.getElementById('exam-source-content').innerHTML = q.source;
+      } else {
+        srcBox.style.display = 'none';
+      }
+
+      const choicesBox = document.getElementById('exam-choices');
+      choicesBox.innerHTML = '';
+      const savedChoice = currentSession.userAnswers[idx];
+
+      q.choices.forEach((choiceText, cIdx) => {
+        const btn = document.createElement('button');
+        btn.className = `choice-btn ${savedChoice === cIdx ? 'selected' : ''}`;
+        btn.textContent = choiceText;
+        btn.onclick = () => {
+          sfxClick();
+          currentSession.userAnswers[idx] = cIdx;
+          renderExamQuestion();
+        };
+        choicesBox.appendChild(btn);
+      });
+
+      const answeredCount = Object.keys(currentSession.userAnswers).length;
+      document.getElementById('exam-answered-count').textContent = `마킹 완료: ${answeredCount} / 50`;
+      renderOmrGrid();
+    }
+
+    function moveExamQuestion(delta) {
+      sfxClick();
+      const nextIdx = currentSession.currentIndex + delta;
+      if (nextIdx >= 0 && nextIdx < 50) {
+        currentSession.currentIndex = nextIdx;
+        renderExamQuestion();
+      }
+    }
+
+    function toggleOmrDrawer() {
+      sfxClick();
+      document.getElementById('omr-drawer').classList.toggle('open');
+      renderOmrGrid();
+    }
+
+    function renderOmrGrid() {
+      const grid = document.getElementById('omr-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      for (let i = 0; i < 50; i++) {
+        const cell = document.createElement('div');
+        const isAns = currentSession.userAnswers[i] !== undefined;
+        const isCur = i === currentSession.currentIndex;
+        cell.className = `omr-cell ${isAns ? 'answered' : ''} ${isCur ? 'current' : ''}`;
+        cell.textContent = isAns ? `${i + 1} (${currentSession.userAnswers[i] + 1})` : `${i + 1}`;
+        cell.onclick = () => {
+          sfxClick();
+          currentSession.currentIndex = i;
+          renderExamQuestion();
+        };
+        grid.appendChild(cell);
+      }
+    }
+
+    function confirmSubmitExam() {
+      sfxClick();
+      const answeredCount = Object.keys(currentSession.userAnswers).length;
+      const unans = 50 - answeredCount;
+      const msg = unans > 0
+        ? `아직 풀지 않은 문항이 <strong>${unans}개</strong> 있습니다. 정말 지금 답안을 제출하고 채점할까요?`
+        : '50문항 모두 마킹을 완료했습니다! 답안을 제출하고 실제 한능검 급수를 판정받을까요?';
+
+      showModal('실전 모의고사 답안 제출', msg, [
+        { text: '돌아가기', cls: 'btn-dark' },
+        { text: '채점 및 급수 확인', cls: 'btn-yellow', onClick: gradeOfficialExam }
+      ]);
+    }
+
+    /* ==========================================================================
+       [실전 모의고사 채점 + 현실 점수별 급수 대입 + 부족한 점 코멘트 생성]
+       ========================================================================== */
+    function gradeOfficialExam() {
+      if (currentSession.timerInterval) clearInterval(currentSession.timerInterval);
+      sfxClear();
+
+      let earnedScore = 0;
+      let correctCount = 0;
+      const eraStats = resetEraStats();
+      const weakPoints3Pt = { total: 0, correct: 0 };
+
+      currentSession.questions.forEach((q, idx) => {
+        const userAns = currentSession.userAnswers[idx];
+        const isCorrect = userAns !== undefined && Number(userAns) === Number(q.answer);
+
+        if (eraStats[q.era]) {
+          eraStats[q.era].total += 1;
+          if (isCorrect) eraStats[q.era].correct += 1;
+        }
+
+        if (q.examPoint === 3) {
+          weakPoints3Pt.total += 1;
+          if (isCorrect) weakPoints3Pt.correct += 1;
+        }
+
+        if (isCorrect) {
+          earnedScore += q.examPoint;
+          correctCount += 1;
+        } else {
+          saveWrongId(q.id);
+          if (!currentSession.sessionWrongIds.includes(q.id)) {
+            currentSession.sessionWrongIds.push(q.id);
+          }
+        }
+      });
+
+      currentSession.score = earnedScore;
+      currentSession.correctCount = correctCount;
+      currentSession.eraStats = eraStats;
+      currentSession.weakPoints3Pt = weakPoints3Pt;
+
+      // 현실 한능검 점수별 급수 판정
+      const isAdv = currentSession.level === 'advanced';
+      let gradeTitle = '';
+      let isPass = true;
+
+      if (isAdv) {
+        if (earnedScore >= 80) gradeTitle = '심화 1급 합격 🎉';
+        else if (earnedScore >= 70) gradeTitle = '심화 2급 합격 ✨';
+        else if (earnedScore >= 60) gradeTitle = '심화 3급 합격 👍';
+        else { gradeTitle = '심화 불합격 (60점 미만)'; isPass = false; }
+      } else {
+        if (earnedScore >= 80) gradeTitle = '기본 4급 합격 🎉';
+        else if (earnedScore >= 70) gradeTitle = '기본 5급 합격 ✨';
+        else if (earnedScore >= 60) gradeTitle = '기본 6급 합격 👍';
+        else { gradeTitle = '기본 불합격 (60점 미만)'; isPass = false; }
+      }
+
+      currentSession.achievedGradeText = gradeTitle;
+
+      // 성적표 화면 바인딩
+      document.getElementById('res-mode-badge').textContent = 'OFFICIAL EXAM REPORT';
+      document.getElementById('res-headline').textContent = `한능검 ${isAdv ? '심화' : '기본'} 실전 모의고사 성적표`;
+      document.getElementById('res-grade-section').style.display = 'block';
+
+      const stampEl = document.getElementById('res-grade-stamp');
+      stampEl.textContent = gradeTitle;
+      stampEl.className = `grade-stamp ${isPass ? '' : 'fail'}`;
+
+      document.getElementById('res-cutoff-info').textContent = isAdv
+        ? '※ 실제 심화 합격 기준: 80점 이상(1급) / 70~79점(2급) / 60~69점(3급)'
+        : '※ 실제 기본 합격 기준: 80점 이상(4급) / 70~79점(5급) / 60~69점(6급)';
+
+      document.getElementById('res-score').textContent = `${earnedScore}점 / 100점`;
+      document.getElementById('res-correct-count').textContent = `${correctCount} / 50문항`;
+
+      document.getElementById('res-ranking-register').style.display = 'flex';
+      document.getElementById('btn-retry-wrong-now').style.display = getWrongIds().length > 0 ? 'inline-flex' : 'none';
+
+      renderWeaknessAnalysis(true, earnedScore);
+      showScreen('screen-result');
+    }
+
+    function renderWeaknessAnalysis(isOfficialExam, scoreVal) {
+      const barsContainer = document.getElementById('res-era-bars');
+      barsContainer.innerHTML = '';
+
+      let lowestEra = null;
+      let lowestRate = 101;
+
+      Object.values(currentSession.eraStats).forEach(stat => {
+        if (stat.total === 0) return;
+        const rate = Math.round((stat.correct / stat.total) * 100);
+        if (rate < lowestRate) {
+          lowestRate = rate;
+          lowestEra = stat;
+        }
+        const div = document.createElement('div');
+        div.className = 'era-stat-item';
+        div.innerHTML = `<strong>${stat.label}</strong>: ${stat.correct}/${stat.total} (${rate}%)`;
+        barsContainer.appendChild(div);
+      });
+
+      // 부족한 점 맞춤형 진단 코멘트 작성
+      const comments = [];
+      if (lowestEra && lowestRate < 75) {
+        const eraAdvice = {
+          '선사~삼국': '고조선·삼국 전성기 왕들의 업적과 문화유산 사료 매칭을 집중 복습해 보세요.',
+          '남북국~고려': '통일 신라 왕권 강화 정책과 고려 시기별(호족→문벌귀족→무신→권문세족) 지배 세력 변화를 정리하면 점수가 크게 오릅니다.',
+          '조선': '조선 전기 통치 체제 정비와 후기 붕당 전개·실학자별 핵심 저서를 비교 정리하는 것이 필요합니다.',
+          '근현대사': '개항기 주요 조약·개혁안(갑신정변·동학·갑오개혁)의 연대순 흐름과 1910~40년대 독립운동 단체를 구분해 보세요.'
+        };
+        comments.push(`📌 <strong>가장 보완이 필요한 시대: [${lowestEra.label}] (정답률 ${lowestRate}%)</strong> — ${eraAdvice[lowestEra.label]}`);
+      } else {
+        comments.push('📌 <strong>전 시대 균형 우수:</strong> 전 시대에 걸쳐 고른 정답률을 기록했습니다! 기출 사료의 핵심 키워드를 놓치지 않는 감각이 뛰어납니다.');
+      }
+
+      if (isOfficialExam) {
+        const wp3 = currentSession.weakPoints3Pt;
+        if (wp3.total > 0) {
+          const rate3 = Math.round((wp3.correct / wp3.total) * 100);
+          if (rate3 < 60) {
+            comments.push(`🔥 <strong>고난도(3점) 사료 문항 취약 (정답률 ${rate3}%):</strong> 1급(또는 4급) 고득점 도약을 위해서는 3점 배점의 복합 사료 해석과 사건의 선후 관계를 묻는 기출 문항 복습이 필수입니다.`);
+          } else {
+            comments.push(`💎 <strong>고난도(3점) 문항 방어력 양호 (정답률 ${rate3}%):</strong> 변별력 높은 3점 문항에서도 안정적인 사료 해석력을 보여주었습니다.`);
+          }
+        }
+
+        if (scoreVal >= 60 && scoreVal < 80) {
+          comments.push(`🎯 <strong>다음 급수 도약 팁:</strong> 현재 합격권에 안착했습니다! 1급(또는 4급) 승급까지 단 <strong>${80 - scoreVal}점</strong> 남았으니, 아래 [이번 오답 바로 다시 풀기]로 틀린 기출 선지만 완벽히 소화해 보세요.`);
+        } else if (scoreVal < 60) {
+          comments.push(`💪 <strong>합격권 진입 전략:</strong> 먼저 기본 개념과 시대 흐름을 다진 뒤, 아케이드 혼합 모드(25문항)로 시대별 핵심 키워드를 빠르게 훈련해 보세요.`);
+        }
+      }
+
+      document.getElementById('res-weakness-comment').innerHTML = comments.join('<br><br>');
+    }
+
+    /* ==========================================================================
+       [랭킹 보드 관리]
+       ========================================================================== */
+    function getRankings() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_RANK_KEY)) || { arcade: [], exam: [] };
+      } catch {
+        return { arcade: [], exam: [] };
+      }
+    }
+
+    function saveRankingRecord() {
+      sfxCoin();
+      const nickInput = document.getElementById('player-nickname');
+      const nickname = (nickInput.value || '').trim() || '역사왕';
+      const ranks = getRankings();
+      const today = new Date().toLocaleDateString('ko-KR');
+
+      if (currentSession.mode === 'exam') {
+        ranks.exam.push({
+          nickname,
+          score: currentSession.score,
+          grade: currentSession.achievedGradeText,
+          detail: currentSession.level === 'advanced' ? '심화 50문항' : '기본 50문항',
+          date: today
+        });
+        ranks.exam.sort((a, b) => b.score - a.score);
+        ranks.exam = ranks.exam.slice(0, 10);
+      } else {
+        const levelLabel = currentSession.level === 'basic' ? '기본' : '심화';
+        ranks.arcade.push({
+          nickname,
+          score: currentSession.score,
+          grade: `${currentSession.correctCount}/25 정답`,
+          detail: `${levelLabel} • ${currentSession.era === 'all' ? '전 범위' : eraCodeToLabel(currentSession.era)}`,
+          date: today
+        });
+        ranks.arcade.sort((a, b) => b.score - a.score);
+        ranks.arcade = ranks.arcade.slice(0, 10);
+      }
+
+      localStorage.setItem(STORAGE_RANK_KEY, JSON.stringify(ranks));
+      document.getElementById('res-ranking-register').style.display = 'none';
+      openRankingScreen(currentSession.mode === 'exam' ? 'exam' : 'arcade');
+    }
+
+    function openRankingScreen(tab = 'arcade') {
+      sfxClick();
+      showScreen('screen-ranking');
+      renderRankingTab(tab);
+    }
+
+    function renderRankingTab(tab) {
+      document.getElementById('rank-tab-arcade').classList.toggle('active', tab === 'arcade');
+      document.getElementById('rank-tab-exam').classList.toggle('active', tab === 'exam');
+
+      const ranks = getRankings()[tab] || [];
+      const tbody = document.getElementById('ranking-tbody');
+      tbody.innerHTML = '';
+
+      if (ranks.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="padding: 24px; color: var(--text-muted);">아직 등록된 기록이 없습니다. 첫 번째 챔피언이 되어보세요!</td></tr>`;
+        return;
+      }
+
+      ranks.forEach((item, idx) => {
+        const medal = idx === 0 ? '🥇 1위' : idx === 1 ? '🥈 2위' : idx === 2 ? '🥉 3위' : `${idx + 1}위`;
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td style="font-weight:bold; color:var(--yellow);">${medal}</td>
+          <td>${item.nickname}</td>
+          <td style="color:var(--mint); font-weight:bold;">${tab === 'exam' ? `${item.score}점 (${item.grade})` : `${item.score} PTS`}</td>
+          <td>${item.detail}</td>
+          <td style="color:var(--text-muted); font-size:0.78rem;">${item.date}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // 초기 로드 시 오답 수 표시
+    window.addEventListener('DOMContentLoaded', () => {
+      updateWrongCountBadge();
+    });
+  </script>
+</body>
+</html>
